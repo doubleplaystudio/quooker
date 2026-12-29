@@ -1,0 +1,51 @@
+# Quooker – Landingpage Flex Square
+
+Custom Code für die Webflow-Landingpage, gebaut auf dem Double-Play-Framework
+[Baseline](https://github.com/doubleplaystudio/baseline) (ab 1.24.0).
+
+Staging: https://quooker.webflow.io/
+
+## Einbau in Webflow
+
+Der Code liegt hier, Webflow lädt ihn über jsDelivr. Beides **nach** Baseline einfügen.
+
+| Wo | Was |
+|---|---|
+| Inside `<head>` tag | `webflow/head.html` |
+| Before `</body>` tag | `webflow/footer.html` |
+
+## Preloader „Wasser“
+
+Das Logo füllt sich von unten mit Wasser. Baseline steuert weiterhin Dauer, Texte,
+Fortschrittsbalken, Ausfahrt und „einmal pro Sitzung“. Das Modul ersetzt nur die Füllung
+von `[data-load-logo]`. Am Markup in Webflow ändert sich nichts.
+
+Optional auf `[data-load-wrap]`:
+
+| Attribut | Wirkung |
+|---|---|
+| `data-water-wave="1"` | Wellenhöhe, z. B. `0.5` ruhiger, `1.5` kräftiger |
+| `data-water="false"` | Wasser aus, normale Baseline-Füllung |
+
+Deckkraft der hinteren Welle: CSS-Variable `--water-back-opacity` (Default `.45`).
+
+- **Datei lädt nicht:** Es läuft die normale Baseline-Füllung.
+- **Reduzierte Bewegung:** Der Pegel steigt ohne Wellen.
+- **Zum Testen:** Der Loader läuft nur einmal pro Sitzung. Neuen Tab öffnen oder
+  vorübergehend `data-load-always` auf `[data-load-wrap]` setzen.
+
+## Entwickeln & Releases
+
+```
+src/index.js     Einstieg, startet die Module
+src/modules/     ein Modul = eine Datei
+src/css/         Styles je Modul (index.css bündelt sie)
+dist/            gebaute Dateien, nicht von Hand bearbeiten
+webflow/         Snippets zum Kopieren
+```
+
+1. In `src/` arbeiten, `npm install` einmalig, dann `npm run build`.
+2. Version in `package.json` und in `webflow/` hochzählen, Changelog ergänzen, pushen.
+3. Release mit dem Tag anlegen (`1.0.1`, ohne `v`), **bevor** die neue Version aufgerufen
+   wird, sonst cached jsDelivr einen 404.
+4. Versionsnummer in Webflow in Head und Footer tauschen.

@@ -1,0 +1,5 @@
+/* Quooker – Preloader Wasser (JS: modules/preloader-water.js) */
+[data-load-wrap][data-water-on] [data-load-logo] { visibility: hidden; }   /* Baseline-Füllung aus, Wasser übernimmt */
+[data-water-layer] { will-change: clip-path; }
+[data-water-layer="back"] { opacity: var(--water-back-opacity, .45); }     /* hintere Welle, blasser */
+[data-water-layer="front"] { opacity: 1; }
