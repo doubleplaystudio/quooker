@@ -34,6 +34,12 @@ Deckkraft der hinteren Welle: CSS-Variable `--water-back-opacity` (Default `.45`
 - **Zum Testen:** Der Loader läuft nur einmal pro Sitzung. Neuen Tab öffnen oder
   vorübergehend `data-load-always` auf `[data-load-wrap]` setzen.
 
+## Nav-Button über der Hero
+
+Solange die Navigation transparent ist, wird der Button weiß mit dunkler Schrift. Den Zustand
+setzt Baseline Nav Theme, hier liegt nur das CSS (`src/css/nav-button.css`). Eigene Farben:
+`--nav-button-bg` und `--nav-button-fg`.
+
 ## Entwickeln & Releases
 
 ```

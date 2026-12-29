@@ -1,0 +1,12 @@
+/* Quooker – Nav-Button weiß, solange die Navigation transparent ist.
+   Den Zustand setzt Baseline Nav Theme (data-nav-theme="transparent").
+   Baseline nimmt .button bewusst von der Einfärbung aus, deshalb hier.
+   Ist das Mobile-Menü offen (data-nav-open), gilt wieder der Default. */
+[data-nav] [data-nav-fg] .button {
+  transition: color .4s ease, background-color .4s ease, border-color .4s ease;   /* weich zurück, wie die Leiste */
+}
+[data-nav][data-nav-theme="transparent"]:not([data-nav-open]) [data-nav-fg] .button {
+  background-color: var(--nav-button-bg, var(--colors--white, #fff));
+  border-color: var(--nav-button-bg, var(--colors--white, #fff));
+  color: var(--nav-button-fg, var(--colors--black, #121212));
+}
