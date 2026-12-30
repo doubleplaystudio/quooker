@@ -2,6 +2,10 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.5.0 – 2026-12-30
+- Kacheln: Unter der Headline kann ein Hinweis stehen (z. B. „Mehr erfahren →“). Beim Hover rollt er nach oben weg und
+  der Info-Text kommt von unten nach. Auf Touch-Geräten ist der Hinweis ausgeblendet, dort steht der Text immer da.
+
 ## 1.4.1 – 2026-12-30
 - Kacheln: Der Hover-Effekt greift auch, wenn die Headline in einem eigenen Div steckt (z. B. seit den Icons).
 - Kacheln: Der Text blendet beim Öffnen deutlich sichtbar ein. Deckkraft im offenen Zustand per `--tile-hover-opacity`.

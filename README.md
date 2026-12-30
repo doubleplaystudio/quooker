@@ -63,16 +63,29 @@ CSS-Variablen auf dem Element: `--odometer-row` (Höhe einer Reihe, Default `1em
 
 ## Kacheltext on hover
 
-`data-tile-hover` auf den Marquee-Wrapper setzen (das Element mit `data-draggable-marquee-init`). Auf den Kacheln
-steht dann nur die Headline. Beim Hover fährt sie hoch, der Text öffnet sich darunter. Nur CSS
-(`src/css/tile-hover.css`), geklonte Kacheln laufen automatisch mit.
+`data-tile-hover` auf den Marquee-Wrapper setzen (das Element mit `data-draggable-marquee-init`). Unter der
+Headline steht dann nur der Hinweis „Mehr erfahren →“. Beim Hover wird er gegen den Info-Text getauscht, die
+Headline fährt bei mehrzeiligen Texten mit hoch. Nur CSS (`src/css/tile-hover.css`), geklonte Kacheln laufen mit.
 
-- **Aufbau der Kachel:** Headline (H2 bis H6), allein oder in einem eigenen Div. Direkt danach ein Div mit genau einem
-  Textelement. Icons darüber sind kein Problem.
-- **Anpassen** per CSS-Variable auf dem Wrapper: `--tile-hover-duration` (Default `.6s`), `--tile-hover-ease`,
-  `--tile-hover-opacity` (Deckkraft des offenen Texts, Default `1`).
-- **Touch:** Dort gibt es keinen Hover, der Text bleibt sichtbar.
-- **Reduzierte Bewegung:** Der Text erscheint ohne Animation.
+**Aufbau der Kachel** (Klassen sind egal, die Reihenfolge zählt):
+
+```
+Headline (H2 bis H6), allein oder in einem eigenen Div
+Div direkt danach
+├── Info-Text         1. Element
+└── Mehr erfahren →   2. Element, optional, einzeilig
+```
+
+| CSS-Variable (auf dem Wrapper) | Wirkung |
+|---|---|
+| `--tile-hover-duration` | Dauer, Default `.6s` |
+| `--tile-hover-ease` | Easing |
+| `--tile-hover-opacity` | Deckkraft des offenen Texts, Default `1` |
+| `--tile-hint-height` | Höhe des Hinweises, Default `1.45em`. Nur nötig, wenn er größer als eine Textzeile ist |
+
+- **Ohne Hinweis:** Das zweite Element weglassen, dann steht in Ruhe nur die Headline da.
+- **Touch:** Dort gibt es keinen Hover. Der Text ist immer sichtbar, der Hinweis ausgeblendet.
+- **Reduzierte Bewegung:** Der Tausch passiert ohne Animation.
 
 ## Entwickeln & Releases
 
