@@ -73,12 +73,12 @@ aus Webflow. Mehrere Spans in einem Text füllen sich nacheinander.
 
 | Attribut (auf demselben Element) | Wirkung |
 |---|---|
-| `data-duration="2.2"` | Dauer in Sekunden |
+| `data-duration="3"` | Dauer in Sekunden |
 | `data-delay="0.2"` | Verzögerung in Sekunden |
 | `data-water-wave="1"` | Wellenhöhe, z. B. `0.5` ruhiger, `1.5` kräftiger |
 
-CSS-Variablen auf dem Element oder einem Parent: `--water-empty` (Deckkraft des leeren Texts, Default `.2`),
-`--water-length` (Länge einer Welle, Default `2.6em`).
+CSS-Variablen auf dem Element oder einem Parent: `--water-empty` (Deckkraft des leeren Texts, Default `.14`),
+`--water-length` (Länge einer Welle, Default `3em`).
 
 - **Mit Baseline Reveal:** Verträgt sich mit `split-letter` und `split-lines`. Erst kommen die Buchstaben, dann das Wasser.
 - **In der Hero:** Läuft der Preloader, wartet die Füllung, bis er rausfährt. Kein weiteres Attribut nötig.

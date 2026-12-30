@@ -2,6 +2,11 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.9.0 – 2026-12-30
+- Water Text: Wasser deutlich kräftiger. Wellen gut doppelt so hoch, stärkeres Schwappen, mehr Kontrast zum leeren Text,
+  Dauer 3 statt 2,2 Sekunden. Ruhiger wie vorher: `data-water-wave="0.5"`.
+- Fix: Steht der Text beim Laden schon im Bild (z. B. Hero), startet die Füllung sofort und nicht erst nach dem ersten Scrollen.
+
 ## 1.8.0 – 2026-12-30
 - Kacheln: Mit `data-tile-parallax` auf dem Marquee bewegt sich das Bild in der Kachel etwas langsamer als der Rahmen,
   beim Scrollen vertikal, beim Laufen und Ziehen horizontal. Stärke per Wert, z. B. `data-tile-parallax="5"` (Default 8).
