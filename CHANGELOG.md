@@ -2,6 +2,12 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.2.0 – 2026-12-30
+- Zählwerk: Ein Text mit dem Attribut `odometer` (z. B. „100°“) startet bei 000 und rollt beim Scrollen hoch wie ein
+  Kilometerzähler, mit blassen Reihen darüber und darunter. Alle Stellen laufen ohne Zwischenstopp auf dem Zielwert aus.
+- Optional: `data-rows`, `data-duration`, `data-delay` und `data-accent` (° wird am Ende rot).
+- Entfernt: Fullscreen-Zahl (`fullscreen`) aus 1.1.0, ersetzt durch das Zählwerk.
+
 ## 1.1.0 – 2026-12-30
 - Fullscreen-Zahl: Ein Text mit dem Attribut `fullscreen` (z. B. „100°“) läuft über die volle Inhaltsbreite seines
   Elternelements und zählt beim Scrollen von 0 hoch. Die Größe richtet sich nach dem Zielwert, das Zeichen hinter

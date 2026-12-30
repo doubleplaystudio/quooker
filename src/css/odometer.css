@@ -1,0 +1,46 @@
+/* Quooker – Odometer (JS: modules/odometer.js)
+   Anpassbar auf dem Element:
+     --odometer-row     Höhe einer Reihe (Default 1em)
+     --odometer-faded   Deckkraft der Nachbarreihen (Default .22)
+     --odometer-accent  Farbe des Zeichens am Ende bei data-accent */
+[odometer][data-odometer-ready] {
+  --row: var(--odometer-row, 1em);
+  --edge: calc(var(--row) * var(--odometer-rows, 2));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  line-height: var(--row);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+[data-odometer-part="reel"] {
+  display: block;
+  overflow: hidden;
+  height: calc(var(--row) * (var(--odometer-rows, 2) * 2 + 1));
+  --faded: rgba(0, 0, 0, var(--odometer-faded, .22));
+  --mask: linear-gradient(to bottom,
+    transparent 0,
+    var(--faded) calc(var(--edge) - .1em),
+    #000 calc(var(--edge) + .06em),
+    #000 calc(100% - var(--edge) - .06em),
+    var(--faded) calc(100% - var(--edge) + .1em),
+    transparent 100%);
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+[data-odometer-part="strip"] {
+  display: block;
+  transform: translate3d(0, calc(var(--row) * var(--odometer-pos, 0) * -1), 0);
+  will-change: transform;
+}
+[data-odometer-part="digit"] {
+  display: block;
+  height: var(--row);
+  text-align: center;
+}
+[odometer][data-accent] [data-odometer-part="text"] {
+  transition: color .4s ease;
+}
+[odometer][data-accent][data-odometer-done] [data-odometer-part="text"] {
+  color: var(--odometer-accent, var(--colors--red, #e6234a));
+}

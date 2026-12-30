@@ -40,21 +40,25 @@ Solange die Navigation transparent ist, wird der Button weiß mit dunkler Schrif
 setzt Baseline Nav Theme, hier liegt nur das CSS (`src/css/nav-button.css`). Eigene Farben:
 `--nav-button-bg` und `--nav-button-fg`.
 
-## Fullscreen-Zahl
+## Zählwerk (Odometer)
 
-`fullscreen` auf ein Text-Element setzen (z. B. „100°“). Der Text füllt die Inhaltsbreite des
-Elternelements (ohne dessen Padding) und zählt beim Scrollen von 0 bis zur Zahl hoch.
-Schriftgröße setzt der Code, Schrift, Farbe und Zeilenhöhe kommen aus Webflow.
+`odometer` auf ein Text-Element setzen (z. B. „100°“). Die Zahl startet bei 000 und rollt beim
+Scrollen hoch wie ein Kilometerzähler. Darüber und darunter sind die Nachbarziffern als blasse
+Reihen zu sehen. Schrift, Größe und Farbe kommen aus Webflow.
 
 | Attribut | Wirkung |
 |---|---|
-| `data-duration="2.4"` | Dauer in Sekunden |
+| `data-rows="2"` | Sichtbare Reihen darüber und darunter (0 bis 4) |
+| `data-duration="3"` | Dauer in Sekunden |
 | `data-delay="0.2"` | Verzögerung in Sekunden |
-| `data-accent` | Zeichen hinter der Zahl (°) wird am Ende rot, Farbe per `--fullscreen-accent` |
+| `data-accent` | Zeichen hinter der Zahl (°) wird am Ende rot |
 
-- **Text ohne Zahl** wird nur auf die Breite skaliert.
+CSS-Variablen auf dem Element: `--odometer-row` (Höhe einer Reihe, Default `1em`),
+`--odometer-faded` (Deckkraft der Reihen, Default `.22`), `--odometer-accent`.
+
+- **Höhe:** (2 × Reihen + 1) × Schriftgröße, bei zwei Reihen also das Fünffache.
 - **Reduzierte Bewegung:** Die Zahl steht sofort auf dem Zielwert.
-- Nicht zusammen mit `data-fit-text`, `counter` oder `split-letter` aus Baseline auf demselben Element nutzen.
+- Nicht zusammen mit `counter`, `data-fit-text` oder `split-letter` aus Baseline auf demselben Element nutzen.
 
 ## Entwickeln & Releases
 
