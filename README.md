@@ -61,6 +61,17 @@ CSS-Variablen auf dem Element: `--odometer-row` (Höhe einer Reihe, Default `1em
 - **Reduzierte Bewegung:** Die Zahl steht sofort auf dem Zielwert.
 - Nicht zusammen mit `counter`, `data-fit-text` oder `split-letter` aus Baseline auf demselben Element nutzen.
 
+## Kacheltext on hover
+
+`data-tile-hover` auf den Marquee-Wrapper setzen (das Element mit `data-draggable-marquee-init`). Auf den Kacheln
+steht dann nur die Headline. Beim Hover fährt sie hoch, der Text öffnet sich darunter. Nur CSS
+(`src/css/tile-hover.css`), geklonte Kacheln laufen automatisch mit.
+
+- **Aufbau der Kachel:** Headline (H2 bis H6), direkt danach ein Div mit genau einem Textelement.
+- **Anpassen** per CSS-Variable auf dem Wrapper: `--tile-hover-duration` (Default `.6s`), `--tile-hover-ease`.
+- **Touch:** Dort gibt es keinen Hover, der Text bleibt sichtbar.
+- **Reduzierte Bewegung:** Der Text erscheint ohne Animation.
+
 ## Entwickeln & Releases
 
 ```

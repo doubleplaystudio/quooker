@@ -2,6 +2,10 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.4.0 – 2026-12-30
+- Kacheln: Mit `data-tile-hover` auf dem Marquee ist nur die Headline zu sehen. Beim Hover fährt sie hoch und der Text
+  öffnet sich darunter. Auf Touch-Geräten bleibt der Text sichtbar. Nur CSS.
+
 ## 1.3.0 – 2026-12-30
 - Zählwerk: Mit `data-accent` füllt sich das ° im Uhrzeigersinn rot, gekoppelt an den Zählerstand (bei 000 leer, bei
   100 voll). Vorher wechselte es erst am Ende die Farbe.
