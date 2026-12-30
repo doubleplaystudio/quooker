@@ -4,13 +4,25 @@
    (oder nach dem Div, in dem die Headline steckt), die „Hülle“:
      1. Kind  Info-Text, erscheint on hover
      2. Kind  Hinweis wie „Mehr erfahren →“ (optional, einzeilig), wird gegen den Text getauscht
-   Anpassbar auf dem Wrapper: --tile-hover-duration, --tile-hover-ease, --tile-hover-opacity,
+   Das Bild in der ersten Ebene der Kachel zoomt dabei minimal (Icons im Text bleiben, wie sie sind).
+   Anpassbar auf dem Wrapper: --tile-hover-zoom (1 = aus), --tile-hover-zoom-duration,
+   --tile-hover-duration, --tile-hover-ease, --tile-hover-opacity,
    --tile-hint-height (Höhe des Hinweises, falls er größer als eine Zeile ist)
    Touch: kein Hover, der Text ist immer sichtbar und der Hinweis ausgeblendet. */
 @media (hover: hover) and (pointer: fine) {
   [data-tile-hover] {
     --tile-duration: var(--tile-hover-duration, .6s);
     --tile-ease: var(--tile-hover-ease, cubic-bezier(.2, .7, .2, 1));
+  }
+  /* Bild: zoomt langsam und weich, länger als der Text */
+  [data-tile-hover] [data-draggable-marquee-list] > * {
+    isolation: isolate;                      /* Safari: runde Ecken bleiben beim Zoomen sauber */
+  }
+  [data-tile-hover] [data-draggable-marquee-list] > * > :first-child :is(img, video) {
+    transition: scale var(--tile-hover-zoom-duration, 1.2s) var(--tile-ease);
+  }
+  [data-tile-hover] [data-draggable-marquee-list] > :hover > :first-child :is(img, video) {
+    scale: var(--tile-hover-zoom, 1.04);
   }
   /* Hülle: Zeile 1 Hinweis, Zeile 2 Text. 0fr → 1fr animiert die Höhe, die Headline fährt mit */
   [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + * {
@@ -58,6 +70,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  [data-tile-hover] [data-draggable-marquee-list] > * > :first-child :is(img, video) {
+    scale: none !important;
+  }
   [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + *,
   [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + * > * {
     transition: none !important;

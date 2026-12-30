@@ -2,6 +2,10 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.7.0 – 2026-12-30
+- Kacheln: Das Bild zoomt beim Hover langsam auf 104 %. Anpassbar per `--tile-hover-zoom` (`1` = aus) und
+  `--tile-hover-zoom-duration`.
+
 ## 1.6.0 – 2026-12-30
 - Water Text: Mit dem Attribut `water` auf einem Span füllt sich der Text beim Scrollen mit Wasser, wie das Logo im
   Preloader. Mehrere Spans in einem Text füllen sich nacheinander. Verträgt sich mit `split-letter` und `split-lines`.

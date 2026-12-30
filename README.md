@@ -102,11 +102,14 @@ Div direkt danach
 
 | CSS-Variable (auf dem Wrapper) | Wirkung |
 |---|---|
-| `--tile-hover-duration` | Dauer, Default `.6s` |
+| `--tile-hover-zoom` | Zoom des Bilds beim Hover, Default `1.04` (`1` = aus) |
+| `--tile-hover-zoom-duration` | Dauer des Zooms, Default `1.2s` |
+| `--tile-hover-duration` | Dauer des Texts, Default `.6s` |
 | `--tile-hover-ease` | Easing |
 | `--tile-hover-opacity` | Deckkraft des offenen Texts, Default `1` |
 | `--tile-hint-height` | Höhe des Hinweises, Default `1.45em`. Nur nötig, wenn er größer als eine Textzeile ist |
 
+- **Zoom:** Betrifft das Bild oder Video in der ersten Ebene der Kachel. Die Kachel braucht `overflow: hidden`.
 - **Ohne Hinweis:** Das zweite Element weglassen, dann steht in Ruhe nur die Headline da.
 - **Touch:** Dort gibt es keinen Hover. Der Text ist immer sichtbar, der Hinweis ausgeblendet.
 - **Reduzierte Bewegung:** Der Tausch passiert ohne Animation.
