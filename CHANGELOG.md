@@ -2,6 +2,10 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.8.0 – 2026-12-30
+- Kacheln: Mit `data-tile-parallax` auf dem Marquee bewegt sich das Bild in der Kachel etwas langsamer als der Rahmen,
+  beim Scrollen vertikal, beim Laufen und Ziehen horizontal. Stärke per Wert, z. B. `data-tile-parallax="5"` (Default 8).
+
 ## 1.7.0 – 2026-12-30
 - Kacheln: Das Bild zoomt beim Hover langsam auf 104 %. Anpassbar per `--tile-hover-zoom` (`1` = aus) und
   `--tile-hover-zoom-duration`.

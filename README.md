@@ -114,6 +114,16 @@ Div direkt danach
 - **Touch:** Dort gibt es keinen Hover. Der Text ist immer sichtbar, der Hinweis ausgeblendet.
 - **Reduzierte Bewegung:** Der Tausch passiert ohne Animation.
 
+## Kachel-Parallax
+
+`data-tile-parallax` auf den Marquee-Wrapper setzen (das Element mit `data-draggable-marquee-init`). Die Kachel
+bleibt der Rahmen, das Bild darin bewegt sich etwas langsamer: beim Scrollen vertikal, beim Laufen und Ziehen
+horizontal. Lässt sich mit `data-tile-hover` kombinieren.
+
+- **Stärke:** per Wert, z. B. `data-tile-parallax="5"` für dezenter, `"12"` für kräftiger (Default 8, höchstens 20).
+- **Bildausschnitt:** Das Bild wird dafür leicht vergrößert, bei Stärke 8 auf 116 %. Wichtiges nicht ganz an den Rand legen.
+- **Reduzierte Bewegung:** kein Parallax, das Bild behält seine Originalgröße.
+
 ## Entwickeln & Releases
 
 ```

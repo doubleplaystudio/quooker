@@ -6,6 +6,7 @@
 import { initPreloaderWater } from "./modules/preloader-water.js";
 import { initOdometer } from "./modules/odometer.js";
 import { initWaterText } from "./modules/water-text.js";
+import { initTileParallax } from "./modules/tile-parallax.js";
 
 const run = (name, fn) => {
   try { fn(); } catch (err) { console.error("[quooker] " + name, err); }
@@ -17,6 +18,7 @@ const boot = () => {
   run("preloader-water", initPreloaderWater);
   run("odometer", initOdometer);
   run("water-text", initWaterText);
+  run("tile-parallax", initTileParallax);
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
