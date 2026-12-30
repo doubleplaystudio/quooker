@@ -4,6 +4,7 @@
    Jedes Modul prüft selbst, ob seine Elemente auf der Seite sind.
    ===================================================== */
 import { initPreloaderWater } from "./modules/preloader-water.js";
+import { initFullscreenNumber } from "./modules/fullscreen-number.js";
 
 const run = (name, fn) => {
   try { fn(); } catch (err) { console.error("[quooker] " + name, err); }
@@ -13,6 +14,7 @@ const run = (name, fn) => {
 // und Baseline ist vorher eingebunden, also vorher an der Reihe
 const boot = () => {
   run("preloader-water", initPreloaderWater);
+  run("fullscreen-number", initFullscreenNumber);
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();

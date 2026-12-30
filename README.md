@@ -40,6 +40,22 @@ Solange die Navigation transparent ist, wird der Button weiß mit dunkler Schrif
 setzt Baseline Nav Theme, hier liegt nur das CSS (`src/css/nav-button.css`). Eigene Farben:
 `--nav-button-bg` und `--nav-button-fg`.
 
+## Fullscreen-Zahl
+
+`fullscreen` auf ein Text-Element setzen (z. B. „100°“). Der Text füllt die Inhaltsbreite des
+Elternelements (ohne dessen Padding) und zählt beim Scrollen von 0 bis zur Zahl hoch.
+Schriftgröße setzt der Code, Schrift, Farbe und Zeilenhöhe kommen aus Webflow.
+
+| Attribut | Wirkung |
+|---|---|
+| `data-duration="2.4"` | Dauer in Sekunden |
+| `data-delay="0.2"` | Verzögerung in Sekunden |
+| `data-accent` | Zeichen hinter der Zahl (°) wird am Ende rot, Farbe per `--fullscreen-accent` |
+
+- **Text ohne Zahl** wird nur auf die Breite skaliert.
+- **Reduzierte Bewegung:** Die Zahl steht sofort auf dem Zielwert.
+- Nicht zusammen mit `data-fit-text`, `counter` oder `split-letter` aus Baseline auf demselben Element nutzen.
+
 ## Entwickeln & Releases
 
 ```
