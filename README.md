@@ -51,7 +51,7 @@ blasse Reihen zu sehen. Schrift, Größe, Farbe und Letter Spacing kommen aus We
 | `data-rows="2"` | Sichtbare Reihen darüber und darunter (0 bis 4) |
 | `data-duration="3"` | Dauer in Sekunden |
 | `data-delay="0.2"` | Verzögerung in Sekunden |
-| `data-accent` | Zeichen hinter der Zahl (°) wird am Ende rot |
+| `data-accent` | Zeichen hinter der Zahl (°) füllt sich passend zum Zählerstand im Uhrzeigersinn rot |
 
 CSS-Variablen auf dem Element: `--odometer-row` (Höhe einer Reihe, Default `1em`),
 `--odometer-faded` (Deckkraft der Reihen, Default `.22`), `--odometer-accent`.

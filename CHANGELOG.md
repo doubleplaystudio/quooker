@@ -2,6 +2,10 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.3.0 – 2026-12-30
+- Zählwerk: Mit `data-accent` füllt sich das ° im Uhrzeigersinn rot, gekoppelt an den Zählerstand (bei 000 leer, bei
+  100 voll). Vorher wechselte es erst am Ende die Farbe.
+
 ## 1.2.1 – 2026-12-30
 - Zählwerk: Ziffern stehen jetzt so eng wie im normalen Text. Vorher waren Tabellenziffern aktiv, die in Neue Montreal
   sehr breit sind und eine andere „1“ haben. Das Letter Spacing aus Webflow wird übernommen.

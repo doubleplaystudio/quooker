@@ -11,7 +11,8 @@
      data-rows="2"       → sichtbare Reihen darüber und darunter (0 bis 4)
      data-duration="3"   → Dauer in Sekunden
      data-delay="0.2"    → Verzögerung in Sekunden
-     data-accent         → Zeichen hinter der Zahl (°) wird am Ende rot
+     data-accent         → Zeichen hinter der Zahl (°) füllt sich passend
+                           zum Zählerstand im Uhrzeigersinn rot
 
    So funktioniert es:
      - Jede Stelle ist eine Walze mit eigenem Weg. Die letzte Stelle dreht
@@ -91,17 +92,37 @@ function build(el) {
     return { reel, strip, digits, total, turns, rows, pos: 0 };
   });
 
-  if (match[3]) el.append(make("span", "text", match[3]));
+  const suffix = match[3] ? make("span", "suffix", match[3]) : null;
+  if (suffix) el.append(suffix);
 
   el.setAttribute("data-odometer-ready", "");
-  const item = { el, reels, widths: [] };
+  const item = { el, reels, suffix, widths: [] };
   measure(item);
   watch(item);
   return item;
 }
 
+const REF = 200;
+const canvas = document.createElement("canvas").getContext("2d");
+
+// Mitte des ° in em: darum dreht sich die Füllung. Das Zeichen sitzt oben in
+// seiner Textbox, die Mitte der Box wäre also falsch.
+function measureSuffix(suffix) {
+  const cs = getComputedStyle(suffix);
+  canvas.font = [cs.fontStyle, cs.fontWeight, REF + "px", cs.fontFamily].join(" ");
+  const m = canvas.measureText(suffix.textContent);
+  const x = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+  const line = (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)) * REF;
+  const ascent = m.fontBoundingBoxAscent;
+  const baseline = (line - ascent - m.fontBoundingBoxDescent) / 2 + ascent;
+  const y = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  suffix.style.setProperty("--odometer-x", (x / REF).toFixed(4) + "em");
+  suffix.style.setProperty("--odometer-y", (y / REF).toFixed(4) + "em");
+}
+
 // Breite jeder Ziffer in em, inklusive Letter Spacing aus Webflow
-function measure({ el, widths }) {
+function measure({ el, suffix, widths }) {
+  if (suffix) measureSuffix(suffix);
   const probe = make("span", "probe");
   el.append(probe);
   const size = parseFloat(getComputedStyle(el).fontSize) || 1;
@@ -146,7 +167,7 @@ function place({ widths }, reel, pos) {
 }
 
 function animate(item) {
-  const { el, reels } = item;
+  const { el, reels, suffix } = item;
   const done = () => el.setAttribute("data-odometer-done", "");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (calm || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
@@ -162,7 +183,10 @@ function animate(item) {
     duration: num(el, "data-duration", DURATION),
     delay: num(el, "data-delay", 0),
     ease: "power2.inOut",
-    onUpdate: () => reels.forEach((reel) => place(item, reel, position(reel, state.p))),
+    onUpdate: () => {
+      reels.forEach((reel) => place(item, reel, position(reel, state.p)));
+      if (suffix) suffix.style.setProperty("--odometer-turn", (state.p * 360).toFixed(2) + "deg");
+    },
     onComplete: done,
     scrollTrigger: { trigger: el, start: START, once: true },
   });
