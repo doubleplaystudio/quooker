@@ -1,42 +1,42 @@
 /* Quooker – Odometer (JS: modules/odometer.js)
    Anpassbar auf dem Element:
      --odometer-row     Höhe einer Reihe (Default 1em)
-     --odometer-faded   Deckkraft der Nachbarreihen (Default .22)
+     --odometer-faded   Deckkraft der Nachbarreihen bei data-rows (Default .22)
      --odometer-accent  Farbe des Zeichens am Ende bei data-accent */
 [odometer][data-odometer-ready] {
   --row: var(--odometer-row, 1em);
-  --edge: calc(var(--row) * var(--odometer-rows, 2));
   display: flex;
   justify-content: center;
   align-items: center;
   line-height: var(--row);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;   /* Tabellenziffern sind in Neue Montreal sehr breit */
 }
 [data-odometer-part="reel"] {
-  display: block;
-  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex: none;
   height: calc(var(--row) * (var(--odometer-rows, 2) * 2 + 1));
-  --faded: rgba(0, 0, 0, var(--odometer-faded, .22));
-  --mask: linear-gradient(to bottom,
-    transparent 0,
-    var(--faded) calc(var(--edge) - .1em),
-    #000 calc(var(--edge) + .06em),
-    #000 calc(100% - var(--edge) - .06em),
-    var(--faded) calc(100% - var(--edge) + .1em),
-    transparent 100%);
-  -webkit-mask-image: var(--mask);
-  mask-image: var(--mask);
+  overflow: hidden;
+  overflow: visible clip;                    /* nur oben und unten abschneiden, nie seitlich */
 }
 [data-odometer-part="strip"] {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
   transform: translate3d(0, calc(var(--row) * var(--odometer-pos, 0) * -1), 0);
   will-change: transform;
 }
 [data-odometer-part="digit"] {
   display: block;
   height: var(--row);
-  text-align: center;
+  opacity: calc(var(--odometer-faded, .22) + (1 - var(--odometer-faded, .22)) * var(--odometer-near, 1));
+}
+[data-odometer-part="probe"] {
+  position: absolute;
+  visibility: hidden;
 }
 [odometer][data-accent] [data-odometer-part="text"] {
   transition: color .4s ease;

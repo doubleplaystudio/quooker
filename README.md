@@ -43,8 +43,8 @@ setzt Baseline Nav Theme, hier liegt nur das CSS (`src/css/nav-button.css`). Eig
 ## Zählwerk (Odometer)
 
 `odometer` auf ein Text-Element setzen (z. B. „100°“). Die Zahl startet bei 000 und rollt beim
-Scrollen hoch wie ein Kilometerzähler. Darüber und darunter sind die Nachbarziffern als blasse
-Reihen zu sehen. Schrift, Größe und Farbe kommen aus Webflow.
+Scrollen hoch wie ein Kilometerzähler. Auf Wunsch sind darüber und darunter die Nachbarziffern als
+blasse Reihen zu sehen. Schrift, Größe, Farbe und Letter Spacing kommen aus Webflow.
 
 | Attribut | Wirkung |
 |---|---|
@@ -57,6 +57,7 @@ CSS-Variablen auf dem Element: `--odometer-row` (Höhe einer Reihe, Default `1em
 `--odometer-faded` (Deckkraft der Reihen, Default `.22`), `--odometer-accent`.
 
 - **Höhe:** (2 × Reihen + 1) × Schriftgröße, bei zwei Reihen also das Fünffache.
+- **Letter Spacing:** am besten in `em` angeben (z. B. `-0.04em`), dann passt es auf jedem Breakpoint.
 - **Reduzierte Bewegung:** Die Zahl steht sofort auf dem Zielwert.
 - Nicht zusammen mit `counter`, `data-fit-text` oder `split-letter` aus Baseline auf demselben Element nutzen.
 

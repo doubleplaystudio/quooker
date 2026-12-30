@@ -2,6 +2,11 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.2.1 – 2026-12-30
+- Zählwerk: Ziffern stehen jetzt so eng wie im normalen Text. Vorher waren Tabellenziffern aktiv, die in Neue Montreal
+  sehr breit sind und eine andere „1“ haben. Das Letter Spacing aus Webflow wird übernommen.
+- Zählwerk: Verlauf oben und unten entfernt. Die Ziffern sind klar abgeschnitten, Nachbarreihen gleichmäßig blass.
+
 ## 1.2.0 – 2026-12-30
 - Zählwerk: Ein Text mit dem Attribut `odometer` (z. B. „100°“) startet bei 000 und rollt beim Scrollen hoch wie ein
   Kilometerzähler, mit blassen Reihen darüber und darunter. Alle Stellen laufen ohne Zwischenstopp auf dem Zielwert aus.

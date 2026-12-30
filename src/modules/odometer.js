@@ -4,8 +4,8 @@
    Attribut (auf das Text-Element, Inhalt z. B. „100°“):
      odometer            → startet bei 000 und rollt beim Scrollen hoch.
                            Die Ziffern wechseln nicht, sie wandern als
-                           Reihen nach oben. Über und unter der Zahl sind
-                           die Nachbarziffern blass zu sehen.
+                           Reihen nach oben. Mit data-rows sind über und
+                           unter der Zahl die Nachbarziffern blass zu sehen.
 
    Optional (auf dasselbe Element):
      data-rows="2"       → sichtbare Reihen darüber und darunter (0 bis 4)
@@ -21,7 +21,10 @@
      - Stellen mit nur wenigen Schritten (die 1 in 100) warten und rollen
        erst kurz vor ihrem Wechsel los. Alle Stellen laufen gemeinsam und
        ohne Zwischenstopp auf dem Zielwert aus.
-   Schrift, Größe und Farbe kommen aus Webflow.
+     - Die Ziffern stehen so eng wie im normalen Text (keine Tabellenziffern).
+       Jede Walze ist so breit wie ihre Ziffer, eine schmale 1 lässt also
+       keine Lücke.
+   Schrift, Größe, Farbe und Letter Spacing kommen aus Webflow.
    CSS: css/odometer.css
    ===================================================== */
 
@@ -77,32 +80,81 @@ function build(el) {
 
     const reel = make("span", "reel");
     const strip = make("span", "strip");
+    const digits = [];
     for (let k = -rows; k <= total + rows; k++) {
-      strip.append(make("span", "digit", String(((k % 10) + 10) % 10)));
+      const node = make("span", "digit", String(((k % 10) + 10) % 10));
+      digits.push(node);
+      strip.append(node);
     }
     reel.append(strip);
     el.append(reel);
-    return { strip, total, turns };
+    return { reel, strip, digits, total, turns, rows, pos: 0 };
   });
 
   if (match[3]) el.append(make("span", "text", match[3]));
 
-  // Für Schriften ohne Tabellenziffern gibt das CSS jeder Walze die Breite der breitesten Ziffer
   el.setAttribute("data-odometer-ready", "");
-  return { el, reels };
+  const item = { el, reels, widths: [] };
+  measure(item);
+  watch(item);
+  return item;
 }
 
-const place = (reel, pos) => reel.strip.style.setProperty("--odometer-pos", pos.toFixed(4));
+// Breite jeder Ziffer in em, inklusive Letter Spacing aus Webflow
+function measure({ el, widths }) {
+  const probe = make("span", "probe");
+  el.append(probe);
+  const size = parseFloat(getComputedStyle(el).fontSize) || 1;
+  for (let d = 0; d < 10; d++) {
+    probe.textContent = String(d);
+    widths[d] = probe.getBoundingClientRect().width / size;
+  }
+  probe.remove();
+}
 
-function animate({ el, reels }) {
+// Neu messen, sobald die Webfonts da sind und wenn der Breakpoint wechselt
+function watch(item) {
+  const update = () => { measure(item); item.reels.forEach((reel) => place(item, reel, reel.pos)); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
+  let frame = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(update);
+  });
+}
+
+function place({ widths }, reel, pos) {
+  reel.pos = pos;
+  reel.strip.style.setProperty("--odometer-pos", pos.toFixed(4));
+
+  // Breite: von der 0 am Start zur Endziffer. Nicht jeder Ziffer folgen,
+  // sonst zappelt die ganze Zahl bei schnellen Stellen.
+  const part = reel.total ? Math.min(1, pos / reel.total) : 1;
+  const width = widths[0] + (widths[reel.total % 10] - widths[0]) * part;
+  reel.reel.style.width = width.toFixed(4) + "em";
+
+  // Nachbarreihen blass, die Ziffer in der Mitte voll
+  if (!reel.rows) return;
+  reel.digits.forEach((node, i) => {
+    const near = Math.max(0, Math.min(1, (1 - Math.abs(i - reel.rows - pos)) * 2));
+    const value = near.toFixed(3);
+    if (node.dataset.near !== value) {
+      node.dataset.near = value;
+      node.style.setProperty("--odometer-near", value);
+    }
+  });
+}
+
+function animate(item) {
+  const { el, reels } = item;
   const done = () => el.setAttribute("data-odometer-done", "");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (calm || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
-    reels.forEach((reel) => place(reel, reel.total));
+    reels.forEach((reel) => place(item, reel, reel.total));
     return done();
   }
 
-  reels.forEach((reel) => place(reel, 0));
+  reels.forEach((reel) => place(item, reel, 0));
 
   const state = { p: 0 };
   gsap.to(state, {
@@ -110,7 +162,7 @@ function animate({ el, reels }) {
     duration: num(el, "data-duration", DURATION),
     delay: num(el, "data-delay", 0),
     ease: "power2.inOut",
-    onUpdate: () => reels.forEach((reel) => place(reel, position(reel, state.p))),
+    onUpdate: () => reels.forEach((reel) => place(item, reel, position(reel, state.p))),
     onComplete: done,
     scrollTrigger: { trigger: el, start: START, once: true },
   });
