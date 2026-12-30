@@ -130,8 +130,8 @@ const VARS = ["--water-y", "--water-amp", "--water-x", "--water-back-y", "--wate
 
 function paint(el, s, { top, height, em }) {
   const unit = Math.min(height, em);                               // Wellen bleiben auch bei mehrzeiligen Blöcken klein
-  // Wellenhöhe von Tal bis Kamm. Untergrenze, damit die Kachel (40-fache Tiefe, CSS) bis unten reicht
-  const amp = Math.max((height + 2 * em) / 40, unit * s.strength * (0.24 + 0.4 * s.energy));
+  // Wellenhöhe von Tal bis Kamm. Untergrenze, damit die Kachel (18-fache Tiefe, CSS) bis unten reicht
+  const amp = Math.max((height + 1.5 * em) / 18, unit * s.strength * (0.24 + 0.4 * s.energy));
   const lift = unit * s.strength * 0.2;                            // hintere Welle steht etwas höher
   // Platz für die Wellen einrechnen: bei 0 ganz unter, bei 1 ganz über dem Text
   const room = amp / 2 + Math.abs(s.bob) * unit + 1;
