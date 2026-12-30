@@ -5,6 +5,7 @@
    ===================================================== */
 import { initPreloaderWater } from "./modules/preloader-water.js";
 import { initOdometer } from "./modules/odometer.js";
+import { initWaterText } from "./modules/water-text.js";
 
 const run = (name, fn) => {
   try { fn(); } catch (err) { console.error("[quooker] " + name, err); }
@@ -15,6 +16,7 @@ const run = (name, fn) => {
 const boot = () => {
   run("preloader-water", initPreloaderWater);
   run("odometer", initOdometer);
+  run("water-text", initWaterText);
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();

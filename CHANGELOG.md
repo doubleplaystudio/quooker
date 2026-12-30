@@ -2,6 +2,11 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.6.0 – 2026-12-30
+- Water Text: Mit dem Attribut `water` auf einem Span füllt sich der Text beim Scrollen mit Wasser, wie das Logo im
+  Preloader. Mehrere Spans in einem Text füllen sich nacheinander. Verträgt sich mit `split-letter` und `split-lines`.
+- Optional: `data-duration`, `data-delay` und `data-water-wave`.
+
 ## 1.5.0 – 2026-12-30
 - Kacheln: Unter der Headline kann ein Hinweis stehen (z. B. „Mehr erfahren →“). Beim Hover rollt er nach oben weg und
   der Info-Text kommt von unten nach. Auf Touch-Geräten ist der Hinweis ausgeblendet, dort steht der Text immer da.

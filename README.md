@@ -61,6 +61,30 @@ CSS-Variablen auf dem Element: `--odometer-row` (Höhe einer Reihe, Default `1em
 - **Reduzierte Bewegung:** Die Zahl steht sofort auf dem Zielwert.
 - Nicht zusammen mit `counter`, `data-fit-text` oder `split-letter` aus Baseline auf demselben Element nutzen.
 
+## Water Text
+
+`water` auf ein Span im Text setzen (oder auf das ganze Text-Element). Der Text steht erst blass da und
+füllt sich beim Scrollen einmalig von unten mit Wasser, wie das Logo im Preloader. Farbe und Schrift kommen
+aus Webflow. Mehrere Spans in einem Text füllen sich nacheinander.
+
+```html
+<h2 split-letter>Ein Wasserhahn. <span water>Ready</span> für euren Alltag.</h2>
+```
+
+| Attribut (auf demselben Element) | Wirkung |
+|---|---|
+| `data-duration="2.2"` | Dauer in Sekunden |
+| `data-delay="0.2"` | Verzögerung in Sekunden |
+| `data-water-wave="1"` | Wellenhöhe, z. B. `0.5` ruhiger, `1.5` kräftiger |
+
+CSS-Variablen auf dem Element oder einem Parent: `--water-empty` (Deckkraft des leeren Texts, Default `.2`),
+`--water-length` (Länge einer Welle, Default `2.6em`).
+
+- **Mit Baseline Reveal:** Verträgt sich mit `split-letter` und `split-lines`. Erst kommen die Buchstaben, dann das Wasser.
+- **In der Hero:** Läuft der Preloader, wartet die Füllung, bis er rausfährt. Kein weiteres Attribut nötig.
+- **Wirkt am besten** auf großen Headlines, bei Fließtext sind die Wellen kaum zu erkennen.
+- **Reduzierte Bewegung:** Der Text ist sofort voll.
+
 ## Kacheltext on hover
 
 `data-tile-hover` auf den Marquee-Wrapper setzen (das Element mit `data-draggable-marquee-init`). Unter der
