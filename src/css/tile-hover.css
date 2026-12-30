@@ -1,7 +1,8 @@
 /* Quooker – Kacheltext on hover (nur CSS)
    data-tile-hover auf den Marquee-Wrapper ([data-draggable-marquee-init]).
-   Kachel = direktes Kind der Liste, Text = das Element direkt nach der Headline (mit einem Kind darin).
-   Anpassbar auf dem Wrapper: --tile-hover-duration, --tile-hover-ease
+   Kachel = direktes Kind der Liste, Text = das Element direkt nach der Headline oder nach
+   dem Div, in dem die Headline steckt (mit einem Kind darin).
+   Anpassbar auf dem Wrapper: --tile-hover-duration, --tile-hover-ease, --tile-hover-opacity
    Touch: kein Hover, der Text bleibt sichtbar. */
 @media (hover: hover) and (pointer: fine) {
   [data-tile-hover] {
@@ -9,30 +10,31 @@
     --tile-ease: var(--tile-hover-ease, cubic-bezier(.2, .7, .2, 1));
   }
   /* Hülle: 0fr → 1fr animiert die Höhe, die Headline fährt mit hoch */
-  [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6) + * {
+  [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + * {
     display: grid;
     grid-template: 1fr / 100%;
     transition: grid-template-rows var(--tile-duration) var(--tile-ease), margin var(--tile-duration) var(--tile-ease);
   }
-  [data-tile-hover] [data-draggable-marquee-list] > :not(:hover) :is(h2, h3, h4, h5, h6) + * {
+  [data-tile-hover] [data-draggable-marquee-list] > :not(:hover) :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + * {
     grid-template-rows: 0fr;
     margin-top: 0;
   }
   /* Text: wird von der Hülle abgeschnitten und blendet dabei ein */
-  [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6) + * > * {
+  [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + * > * {
     align-self: stretch;
     min-height: 0;
     overflow: hidden;
-    transition: opacity calc(var(--tile-duration) * .7) ease-out calc(var(--tile-duration) * .12);
+    opacity: var(--tile-hover-opacity, 1);
+    transition: opacity var(--tile-duration) ease-in-out calc(var(--tile-duration) * .15);   /* folgt der Höhe, damit das Einblenden sichtbar ist */
   }
-  [data-tile-hover] [data-draggable-marquee-list] > :not(:hover) :is(h2, h3, h4, h5, h6) + * > * {
+  [data-tile-hover] [data-draggable-marquee-list] > :not(:hover) :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + * > * {
     opacity: 0;
-    transition: opacity calc(var(--tile-duration) * .4) ease-out;
+    transition: opacity calc(var(--tile-duration) * .5) ease-out;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6) + *,
-  [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6) + * > * {
+  [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + *,
+  [data-tile-hover] [data-draggable-marquee-list] > * :is(h2, h3, h4, h5, h6, :has(> :is(h2, h3, h4, h5, h6))) + * > * {
     transition: none !important;
   }
 }

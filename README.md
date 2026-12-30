@@ -67,8 +67,10 @@ CSS-Variablen auf dem Element: `--odometer-row` (Höhe einer Reihe, Default `1em
 steht dann nur die Headline. Beim Hover fährt sie hoch, der Text öffnet sich darunter. Nur CSS
 (`src/css/tile-hover.css`), geklonte Kacheln laufen automatisch mit.
 
-- **Aufbau der Kachel:** Headline (H2 bis H6), direkt danach ein Div mit genau einem Textelement.
-- **Anpassen** per CSS-Variable auf dem Wrapper: `--tile-hover-duration` (Default `.6s`), `--tile-hover-ease`.
+- **Aufbau der Kachel:** Headline (H2 bis H6), allein oder in einem eigenen Div. Direkt danach ein Div mit genau einem
+  Textelement. Icons darüber sind kein Problem.
+- **Anpassen** per CSS-Variable auf dem Wrapper: `--tile-hover-duration` (Default `.6s`), `--tile-hover-ease`,
+  `--tile-hover-opacity` (Deckkraft des offenen Texts, Default `1`).
 - **Touch:** Dort gibt es keinen Hover, der Text bleibt sichtbar.
 - **Reduzierte Bewegung:** Der Text erscheint ohne Animation.
 
