@@ -1,40 +1,55 @@
 /* =====================================================
-   Tap Drawing – technische Zeichnung baut sich beim Scrollen auf
+   Tap Drawing – technische Zeichnung, die das System erklärt
 
    Attribute:
-     data-tap-drawing          → auf ein leeres Div. Zeichnet die Armatur als
-                                 SVG hinein. Sobald sie ins Bild scrollt, baut
-                                 sie sich einmalig von oben nach unten auf und
-                                 die Maße zählen hoch.
+     data-tap-drawing          → auf ein leeres Div. Zeichnet Armatur und System
+                                 als SVG hinein. Läuft einmalig ab, sobald die
+                                 Hälfte zu sehen ist.
      data-tap-drawing-button   → auf ein leeres Div in derselben Section
                                  (optional). Wird zum runden Play/Pause-Button
                                  mit Fortschrittsring, am Ende startet er neu.
+     data-drawing-step="2"     → auf Textelemente in derselben Section
+                                 (optional). Sie leuchten auf, wenn der Schritt
+                                 läuft: 2 = Speichern, 3 = Zapfen, 4 = Nachfließen.
 
    Optional (auf data-tap-drawing):
-     data-duration="4.5"       → Dauer in Sekunden
+     data-duration="7"         → Dauer in Sekunden
      data-delay="0.2"          → Verzögerung in Sekunden
 
+   Ablauf (Sekunden bei Standarddauer, siehe STEPS):
+     1  Aufbau      Armatur, Arbeitsplatte und System von oben nach unten
+     2  Speichern   das Reservoir füllt sich, 108 °C zählt hoch, die Maße treten zurück
+     3  Zapfen      Ring dreht, LED wird rot, kochendes Wasser läuft bis in den Topf
+     4  Nachfließen Kaltwasser läuft ins Reservoir nach
+     Danach bleibt die Leitung rot und das Wasser bewegt sich nur noch leicht.
+
    So funktioniert es:
-     - Linien, Flächen und Maße stehen unten als Koordinaten (Einheiten der
-       Vorlage GSE0079). Daraus entsteht das SVG.
-     - Startzeit und Dauer ergeben sich aus der Höhe: SWEEP legt fest, wann
-       der Aufbau bei welcher y-Koordinate ankommt. Lange senkrechte Linien
-       laufen dadurch auf gleicher Höhe mit.
+     - Linien, Flächen und Maße stehen unten als Koordinaten. Die Armatur hat die
+       Einheiten der Vorlage GSE0079, das System darunter ist schematisch und
+       nicht im selben Maßstab. Nur das Reservoir hat echte Proportionen (44 × 15 cm).
+     - Startzeit und Dauer beim Aufbau ergeben sich aus der Höhe: SWEEP legt fest,
+       wann er bei welcher y-Koordinate ankommt.
      - Linienfarbe ist currentColor, also die Textfarbe des Divs in Webflow.
-     - Die Strichstärke bleibt auf jedem Breakpoint gleich, weil sie über
-       --drawing-unit gegen die Skalierung gerechnet wird.
+     - Strichstärke und Mindestgröße der Schrift bleiben auf jedem Breakpoint
+       gleich, weil sie über --drawing-unit gegen die Skalierung gerechnet werden.
+     - Außerhalb des Bildschirms pausiert alles.
    CSS: css/tap-drawing.css
    ===================================================== */
 
-const DURATION = 4.5;
-const START = 0.7;                       // Oberkante bei 70 % der Bildschirmhöhe
-const VIEW = [200, 220, 806, 1530];      // muss zum aspect-ratio in der CSS passen
-// [y, Sekunde]: oben und an der Arbeitsplatte langsamer, an den Schläuchen schneller
-const SWEEP = [[226, 0], [430, 0.75], [600, 1.35], [832, 2.05], [980, 2.6], [1563, 3.3], [1745, 3.75]];
+const DURATION = 7;
+const VIEW = [170, 215, 1150, 1450];     // muss zum aspect-ratio in der CSS passen
+// [y, Sekunde]: oben und an der Arbeitsplatte langsamer, am System schneller
+const SWEEP = [[226, 0], [430, 0.5], [600, 0.9], [832, 1.3], [1004, 1.65], [1640, 2.3]];
+const STEPS = { store: 2.5, pour: 4, refill: 5.6, end: 7 };
+const HOT = "#e6234a";                   // Fallback für --drawing-hot
+const TANK = { x0: 346, x1: 504, y0: 1096, y1: 1624, r: 26 };       // Innenraum des Reservoirs
+const POT = { x0: 325, x1: 457, y0: 716, y1: 828.7, r: 17 };        // Innenraum des Topfs
+const SPOUT = { x: 390.9, y: 430 };
 const NS = "http://www.w3.org/2000/svg";
-const LABEL = "Technische Zeichnung Quooker Flex Square: Breite 251,5 mm, Höhe 291 mm, Ausladung 220 mm, "
-  + "Auslaufhöhe 214 mm, Auslauf Ø 23 mm, Korpus Ø 40 mm, Lochbohrung Ø 35 mm, "
-  + "Anschlussschläuche 500 mm.";
+const LABEL = "Schema des Systems: Unter der Arbeitsplatte hält ein vakuumisoliertes Reservoir Wasser auf 108 °C. "
+  + "Beim Öffnen des Hahns kommt es mit 100 °C aus dem Auslauf, Kaltwasser fließt ins Reservoir nach. "
+  + "Daneben stehen optional der CUBE für gekühltes Wasser und ein CO₂-Zylinder. "
+  + "Armatur: Breite 251,5 mm, Höhe 291 mm, Ausladung 220 mm.";
 
 let count = 0;
 
@@ -73,6 +88,7 @@ function drawing() {
   const lines = [];
   const fills = [];
   const dims = [];
+  const labels = [];
 
   // Alle Pfade oben beginnen lassen, sie werden in Zeichenrichtung aufgezogen
   const line = (d, type = "main", wait = 0) => {
@@ -87,6 +103,27 @@ function drawing() {
     line(`M${m} ${y0}H${x1}V${y1}H${m}`);
     if (tone) fill(`M${x0} ${y0}H${x1}V${y1}H${x0}Z`, tone);
   };
+  // Schlauch: rechtwinkliger Verlauf mit runden Ecken, gezeichnet als zwei parallele Linien
+  const pipe = (points, radius = 24, half = 7.9) => [1, -1].forEach((side) => {
+    const dir = points.slice(1).map((p, i) => [Math.sign(p[0] - points[i][0]), Math.sign(p[1] - points[i][1])]);
+    const off = (i) => [-dir[i][1] * side * half, dir[i][0] * side * half];
+    let d = `M${r(points[0][0] + off(0)[0])} ${r(points[0][1] + off(0)[1])}`;
+    for (let i = 0; i < dir.length; i++) {
+      const [dx] = dir[i];
+      const end = points[i + 1];
+      if (i === dir.length - 1) {
+        d += dx ? `H${r(end[0])}` : `V${r(end[1])}`;
+        break;
+      }
+      const turn = Math.sign(dir[i][0] * dir[i + 1][1] - dir[i][1] * dir[i + 1][0]);        // 1 = rechts herum
+      const rad = radius - turn * side * half;
+      const cx = end[0] + off(i)[0] + off(i + 1)[0];
+      const cy = end[1] + off(i)[1] + off(i + 1)[1];
+      d += dx ? `H${r(cx - dx * rad)}` : `V${r(cy - dir[i][1] * rad)}`;
+      d += `A${r(rad)} ${r(rad)} 0 0 ${turn > 0 ? 1 : 0} ${r(cx + dir[i + 1][0] * rad)} ${r(cy + dir[i + 1][1] * rad)}`;
+    }
+    line(d);
+  });
   const verticals = (xs, y0, y1, type = "detail") => xs.forEach((x) => line(`M${x} ${y0}V${y1}`, type));
 
   // Auslauf, von der Mitte oben nach beiden Seiten
@@ -109,29 +146,18 @@ function drawing() {
   line("M833.3 642H944V657.3H833.3");
   fill("M833.3 642H944V657.3H833.3Z", "steel");
 
-  // Arbeitsplatte im Schnitt, links mit Aussparung für die Leitung
-  line("M797 831.7H704.5");
-  line("M797 831.7H914");
-  line("M763.9 831.7V890H680.4V839.4H704.5");
-  line("M829 831.7V890H914V831.7");
-  const hatch = (x0, x1, first, n) => {
-    for (let k = 0; k < n; k++) {
-      const c = first + 17.6 * k;                       // x − y ist auf jeder Linie konstant
-      let a = Math.max(x0, 831.7 + c);
+  // Arbeitsplatte im Schnitt
+  line("M796.5 831.7H200V890H763.9V831.7");
+  line("M796.5 831.7H1290V890H829V831.7");
+  const hatch = (x0, x1) => {
+    for (let c = x0 - 890 + 6; c < x1 - 831.7; c += 17.6) {          // x − y ist auf jeder Linie konstant
+      const a = Math.max(x0, 831.7 + c);
       const b = Math.min(x1, 890 + c);
-      if (a < 704.5) a = Math.max(a, Math.min(704.5, 839.4 + c));
       if (b - a > 1) line(`M${r(a)} ${r(a - c)}L${r(b)} ${r(b - c)}`, "detail", 0.1);
     }
   };
-  hatch(680.4, 763.9, -221.6, 11);
-  hatch(829, 914, -45.9, 8);
-
-  // Leitung nach links
-  line("M704.5 831.7V839.4");
-  line("M704.5 831.7H680A19.5 19.5 0 0 0 660.5 851.2V1157A74.5 74.5 0 0 1 586 1231.5H205");
-  line("M704.5 839.4H680A11.6 11.6 0 0 0 668.4 851V1157A82.4 82.4 0 0 1 586 1239.4H205");
-  fill("M704.5 831.7H680A19.5 19.5 0 0 0 660.5 851.2V1157A74.5 74.5 0 0 1 586 1231.5H205V1239.4H586"
-    + "A82.4 82.4 0 0 0 668.4 1157V851A11.6 11.6 0 0 1 680 839.4H704.5Z", "steel");
+  hatch(200, 763.9);
+  hatch(829, 1290);
 
   // Befestigung unter der Platte
   fill("M763.9 831.7H829V846.7H763.9Z", "solid");
@@ -158,35 +184,50 @@ function drawing() {
   fill("M768.5 912H787.6V952.5H768.5Z", "steel");
   fill("M807.6 912H826.7V952.5H807.6Z", "steel");
 
-  // Schläuche und Signalkabel
-  line("M767.3 846.7V890", "cable");
-  line("M767.3 905V1659", "cable");
-  verticals([771, 786.7, 808.5, 824.6], 952.5, 1563.4, "main");
-  verticals([789.7, 805], 978, 1603.2, "main");
-  verticals([789.7, 805], 1628.5, 1649.5, "main");
-  [[771, 786.7, 952.5, 1563.4], [808.5, 824.6, 952.5, 1563.4], [789.7, 805, 978, 1603.2], [789.7, 805, 1628.5, 1649.5]]
-    .forEach(([x0, x1, y0, y1]) => fill(`M${x0} ${y0}H${x1}V${y1}H${x0}Z`, "hose"));
+  // Leitungen: links kochend zum Reservoir, Mitte Kaltwasser, rechts gekühlt vom CUBE
+  line("M767.3 846.7V890", "detail");
+  pipe([[778.85, 952.5], [778.85, 1004], [425, 1004], [425, 1048]]);
+  pipe([[816.55, 952.5], [816.55, 1004], [1060, 1004], [1060, 1170]]);
+  line("M789.7 978V1056H455");
+  line("M455 1072H789.7V1462");
+  line("M805 978V1076H944A24 24 0 0 1 968 1100V1170");
+  line("M805 1462V1092H944A8 8 0 0 1 952 1100V1170");
+  verticals([789.7, 805], 1498, 1640, "main");
+  line("M797.35 1480L776 1462H818.7L797.35 1480");
+  line("M797.35 1480L776 1498H818.7L797.35 1480");
 
-  // Anschlüsse
-  rect(768.3, 1563.4, 788.6, 1593.3, "steel");
-  rect(806.4, 1563.4, 827.1, 1593.3, "steel");
-  verticals([771.3, 779, 786.4, 809, 816.4, 823.6], 1563.4, 1593.3);
-  verticals([768.3, 788.6, 806.4, 827.1], 1593.3, 1603.2, "main");
-  rect(756.1, 1603.2, 839.3, 1628.5, "steel");
-  verticals([790.6, 793.6, 805, 828], 1603.2, 1628.5);
-  rect(787, 1649.5, 808, 1680.3, "steel");
-  verticals([790, 797.4, 805], 1649.5, 1680.3);
-  verticals([787, 808], 1680.3, 1690.4, "main");
-  rect(783.3, 1690.4, 811.4, 1704.4, "steel");
-  verticals([790, 805], 1690.4, 1704.4);
-  for (let k = 0; k < 7; k++) {
-    const w = 2.9 + k * 0.33;
-    const y = 1660 + k * 4.45;
-    fill(`M${r(767.1 - w)} ${r(y)}H${r(767.1 + w)}V${r(y + 3)}H${r(767.1 - w)}Z`, "solid");
-  }
-  fill("M762.3 1691.2H771.7V1721H762.3Z", "solid");
-  rect(764.5, 1721, 769.6, 1744.5);
-  [1726, 1730.4, 1735.5].forEach((y) => line(`M764.5 ${y}H769.6`, "detail"));
+  // Reservoir: Außenwand, Vakuum, Innenraum
+  rect(395, 1048, 455, 1080, "steel");
+  line("M425 1080H372A42 42 0 0 0 330 1122V1598A42 42 0 0 0 372 1640H425");
+  line("M425 1080H478A42 42 0 0 1 520 1122V1598A42 42 0 0 1 478 1640H425");
+  line("M425 1096H372A26 26 0 0 0 346 1122V1598A26 26 0 0 0 372 1624H425", "detail");
+  line("M425 1096H478A26 26 0 0 1 504 1122V1598A26 26 0 0 1 478 1624H425", "detail");
+  line("M512 1180H552", "dim-line");
+
+  // CUBE und CO₂-Zylinder
+  rect(900, 1170, 1140, 1640, "steel");
+  line("M900 1232H1140", "detail");
+  line("M1140 1262H1221V1290", "detail");
+  rect(1208, 1290, 1234, 1320, "steel");
+  line("M1221 1320H1217A37 37 0 0 0 1180 1357V1603A37 37 0 0 0 1217 1640H1221");
+  line("M1221 1320H1225A37 37 0 0 1 1262 1357V1603A37 37 0 0 1 1225 1640H1221");
+  line("M200 1640H1290");
+
+  // Topf unter dem Auslauf
+  line("M322 716V811.7A20 20 0 0 0 342 831.7H391");
+  line("M460 716V811.7A20 20 0 0 1 440 831.7H391");
+  line("M322 740H300V752H322");
+  line("M460 740H482V752H460");
+
+  const label = (x, y, text, options) => labels.push({ x, y, text, t: at(y) + 0.2, ...options });
+  label(600, 966, "Kochend");
+  label(940, 966, "Gekühlt");
+  label(562, 1182, "Vakuum", { anchor: "start", small: true });
+  label(425, 1412, "Reservoir", { small: true });
+  label(764, 1552, "Kaltwasser", { anchor: "end" });
+  label(1020, 1412, "CUBE", { large: true });
+  label(1020, 1456, "optional", { small: true });
+  label(1221, 1486, "CO₂", { small: true });
 
   // Maße: waagerecht von außen zur Zahl, senkrecht von oben nach unten
   const dim = (d, wait) => line(d, "dim", wait);
@@ -205,23 +246,15 @@ function drawing() {
     dim(`M${x - 20.5} ${y1}H${x + 26.5}`);
     number(x + 0.8, (gap0 + gap1) / 2, at(gap0), { turn: true, ...options });
   };
-  horizontal(369.5, 817.3, 246, 551, 627, [226, 226], 273, { value: 251.5, digits: 1 });
-  vertical(291.5, 429.5, 311, 331, 383, { value: 77 });
-  vertical(429.5, 830.5, 311, 589, 659, { value: 214 }, false);
-  vertical(291.5, 830.5, 227.5, 521, 591, { value: 291 });
-  horizontal(391, 797, 476.5, 561, 627, [400, 456], 503, { value: 220 });
-  dim("M795 430H844");
-  number(851, 432, at(430) + 0.15, { anchor: "start", before: "Ø", value: 23 });
-  horizontal(660.5, 797.5, 757, 698, 759, [738, 738], 785, { before: "±", value: 70 });
-  dim("M804 799H854");
-  number(861, 801, at(799) + 0.15, { anchor: "start", before: "Ø", value: 40 });
-  dim("M763.9 861H596");
-  number(588, 863, at(861) + 0.25, { anchor: "end", before: "Loch Ø", value: 35 });
-  dim("M751 897L626 951");
-  number(618, 953, at(951), { anchor: "end", before: "Ø", value: 50 });
-  vertical(831, 1627, 974.5, 1193, 1268, { value: 500 });
+  horizontal(369.5, 817.3, 246, 541, 647, [226, 226], 273, { value: 251.5, digits: 1 });
+  vertical(291.5, 830.5, 227.5, 516, 606, { value: 291 });
+  horizontal(391, 797, 476.5, 551, 637, [400, 456], 503, { value: 220 });
 
-  return { lines, fills, dims };
+  // Temperaturen gehören nicht zu den Maßen: Sie zählen in ihrem Schritt hoch und bleiben stehen
+  labels.push({ x: 425, y: 1362, before: "", value: 108, after: " °C", large: true, t: STEPS.store });
+  labels.push({ x: 484, y: 640, before: "", value: 100, after: " °C", large: true, anchor: "start", t: STEPS.pour + 0.9 });
+
+  return { lines, fills, dims, labels };
 }
 
 /* ---------- SVG aufbauen ---------- */
@@ -234,14 +267,37 @@ const make = (tag, attrs, parent) => {
 };
 
 function build(el) {
-  const { lines, fills, dims } = drawing();
+  const { lines, fills, dims, labels } = drawing();
   const id = "tap-drawing-" + ++count;
   const svg = make("svg", { viewBox: VIEW.join(" "), role: "img", "aria-label": LABEL });
+
+  const defs = make("defs", {}, svg);
+  const clipTo = (name, { x0, x1, y0, y1, r: radius }) => make("rect", {
+    x: x0, y: y0 - radius, width: x1 - x0, height: y1 - y0 + radius, rx: radius,
+  }, make("clipPath", { id: id + name }, defs));
+  clipTo("-tank", { ...TANK, y0: TANK.y0 + TANK.r });
+  clipTo("-pot", POT);
+
+  // Wasser liegt ganz hinten: je zwei Wellen in Reservoir und Topf, der Strahl, dann die Leitungen
+  const pool = (name) => {
+    const g = make("g", { "clip-path": `url(#${id}${name})` }, svg);
+    return ["back", "front"].map((part) => make("path", { "data-water": part }, g));
+  };
+  const water = {
+    tank: pool("-tank"),
+    pot: pool("-pot"),
+    stream: make("path", { "data-water": "stream" }, svg),
+    ripple: make("path", { "data-water": "ripple" }, svg),
+  };
+  const flow = (path, tone) => make("path", { d: path, pathLength: 1, "data-flow": tone }, svg);
+  water.cold = flow("M797.35 1640V1080A16 16 0 0 0 781.35 1064H455", "cold");
+  water.hot = flow("M425 1048V1028A24 24 0 0 1 449 1004H754.85A24 24 0 0 0 778.85 980V880L796.7 846V375.3"
+    + "A62 62 0 0 0 734.7 313.3H452.9A62 62 0 0 0 390.9 375.3V430", "hot");
 
   fills.forEach((item) => { item.node = make("path", { d: item.d, "data-fill": item.tone }, svg); });
 
   // Rändelring: Kreuzmuster hinter einer Maske, das Muster lässt sich verschieben
-  const clip = make("clipPath", { id }, make("defs", {}, svg));
+  const clip = make("clipPath", { id }, defs);
   const window_ = make("rect", { x: 759.8, y: 555.8, width: 73.5, height: 36.2 }, clip);
   const knurl = make("g", { "clip-path": `url(#${id})` }, svg);
   let d = "";
@@ -253,14 +309,26 @@ function build(el) {
 
   const led = make("rect", { x: 767.4, y: 592, width: 58.8, height: 7.3, "data-fill": "led" }, svg);
 
-  lines.forEach((item) => { item.node = make("path", { d: item.d, pathLength: 1, "data-line": item.type }, svg); });
-  dims.forEach((item) => {
+  // Maße in einer eigenen Gruppe, sie treten später gemeinsam zurück
+  const measures = make("g", {}, svg);
+  lines.forEach((item) => {
+    const isDim = item.type === "dim";
+    item.node = make("path", {
+      d: item.d, pathLength: 1, "data-line": item.type === "dim-line" ? "dim" : item.type,
+    }, isDim ? measures : svg);
+  });
+  const text = (item, parent) => {
     item.node = make("text", {
       transform: `translate(${item.x} ${item.y})` + (item.turn ? " rotate(-90)" : ""),
       "text-anchor": item.anchor || "middle",
-    }, svg);
-    write(item, 1);
-  });
+    }, parent);
+    if (item.small) item.node.setAttribute("data-size", "small");
+    if (item.large) item.node.setAttribute("data-size", "large");
+    if (item.text) item.node.textContent = item.text;
+    else write(item, 1);
+  };
+  dims.forEach((item) => text(item, measures));
+  labels.forEach((item) => text(item, svg));
 
   el.textContent = "";
   el.append(svg);
@@ -275,7 +343,7 @@ function build(el) {
   inheritFont(el);
   new ResizeObserver(measure).observe(el);
 
-  return { lines, fills, dims, window_, pattern, led };
+  return { lines, fills, dims, labels, measures, window_, pattern, led, water };
 }
 
 // Webflow setzt die Schrift meist auf Überschriften und Texte statt auf den Body.
@@ -286,9 +354,44 @@ function inheritFont(el) {
   if (text && font(el) === font(document.body)) el.style.fontFamily = font(text);
 }
 
-function write({ node, before = "", value, digits = 0 }, part) {
-  const text = before + (value * part).toFixed(digits).replace(".", ",");
+function write({ node, before = "", after = "", value, digits = 0 }, part) {
+  const text = before + (value * part).toFixed(digits).replace(".", ",") + after;
   if (node.textContent !== text) node.textContent = text;
+}
+
+/* ---------- Wasser ---------- */
+
+// Fläche mit gewellter Oberkante, level 0 bis 1
+function wave({ x0, x1, y0, y1 }, level, amp, length, phase) {
+  if (level <= 0) return "";
+  const top = y1 - (y1 - y0) * level;
+  let d = `M${x0} ${y1 + 2}`;
+  for (let k = 0; k <= 16; k++) {
+    const x = x0 + ((x1 - x0) * k) / 16;
+    const a = (x / length) * Math.PI * 2 + phase;
+    d += `L${r(x)} ${r(top + amp * (0.7 * Math.sin(a) + 0.3 * Math.sin(a * 2.1 + phase)))}`;
+  }
+  return d + `L${x1} ${y1 + 2}Z`;
+}
+
+function paint(water, state, time) {
+  const amp = 3 + 13 * state.energy;
+  const pool = ([back, front], box, level, scale) => {
+    const lift = level > 0 ? (amp * scale * 0.7) / (box.y1 - box.y0) : 0;
+    back.setAttribute("d", wave(box, level + lift, amp * scale, 190, -time * 1.7 + 2));
+    front.setAttribute("d", wave(box, level, amp * scale, 150, time * 2.3));
+  };
+  pool(water.tank, TANK, state.tank, 1);
+  pool(water.pot, POT, state.pot, 0.5);
+
+  // Strahl: oben offen, solange der Hahn läuft, danach reißt er von oben ab
+  const end = POT.y1 - (POT.y1 - POT.y0) * state.pot + 2;
+  const y0 = SPOUT.y + (end - SPOUT.y) * state.tail;
+  const y1 = SPOUT.y + (end - SPOUT.y) * state.head;
+  const visible = y1 - y0 > 0.5;
+  water.stream.setAttribute("d", visible ? `M${SPOUT.x} ${r(y0)}V${r(y1)}` : "");
+  water.ripple.setAttribute("d", visible ? [-7, 0, 7].map((x) => `M${SPOUT.x + x} ${r(y0)}V${r(y1)}`).join("") : "");
+  water.ripple.style.strokeDashoffset = r(-time * 420);
 }
 
 /* ---------- Animation ---------- */
@@ -298,54 +401,133 @@ const num = (el, name, fallback) => {
   return isNaN(v) ? fallback : v;
 };
 
-function animate(el, { lines, fills, dims, window_, pattern, led }) {
-  if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;       // steht einfach fertig da
+function animate(el, { lines, fills, dims, labels, measures, window_, pattern, led, water }) {
+  const full = { tank: 0.9, pot: 0.62, head: 1, tail: 1, energy: 0 };
+  const hot = getComputedStyle(el).getPropertyValue("--drawing-hot").trim() || HOT;
+  if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {               // steht einfach fertig da
+    paint(water, full, 0);
+    led.style.fill = hot;
+    measures.style.opacity = 0.35;
+    return;
+  }
 
+  const { store, pour, refill, end } = STEPS;
+  const state = { tank: 0, pot: 0, head: 0, tail: 0, energy: 0 };
   const tl = gsap.timeline({ paused: true });
   const hide = ({ node }) => {
     node.style.visibility = "hidden";                      // sonst zeigt Safari am Startpunkt einen Punkt
     node.style.strokeDasharray = "1 1";
     node.style.strokeDashoffset = "1";
   };
-
-  lines.forEach((item) => {
-    const { node, t, dur } = item;
+  const draw = (item, t, duration, ease) => {
+    const { node } = item;
     hide(item);
     tl.to(node, {
       strokeDashoffset: 0,
-      duration: dur,
-      ease: "power1.inOut",
+      duration,
+      ease,
       onStart: () => { node.style.visibility = "visible"; },
       onComplete: () => { node.style.strokeDasharray = "none"; },
     }, t);
-  });
+  };
+
+  // 1 Aufbau
+  lines.forEach((item) => draw(item, item.t, item.dur, "power1.inOut"));
   fills.forEach(({ node, t }) => tl.from(node, { opacity: 0, duration: 0.5, ease: "power1.out" }, t));
 
   // Rändelring dreht sich ein, danach leuchtet der LED-Ring auf
   const ring = at(555.8) + 0.05;
-  tl.from(window_, { attr: { width: 0 }, duration: 0.45, ease: "power2.inOut" }, ring);
-  tl.from(pattern, { x: -48.8, duration: 1.5, ease: "power3.out" }, ring);
-  tl.from(led, { attr: { x: 796.8, width: 0 }, duration: 0.45, ease: "power3.out" }, ring + 0.35);
+  tl.from(window_, { attr: { width: 0 }, duration: 0.4, ease: "power2.inOut" }, ring);
+  tl.from(pattern, { x: -48.8, duration: 1.2, ease: "power3.out", immediateRender: false }, ring);
+  tl.from(led, { attr: { x: 796.8, width: 0 }, duration: 0.4, ease: "power3.out" }, ring + 0.3);
 
-  dims.forEach((item) => {
-    const state = { p: 0 };
+  const numbers = dims.concat(labels.filter((item) => item.value));
+  numbers.forEach((item) => {
+    const count = { p: 0 };
     write(item, 0);
     tl.from(item.node, { opacity: 0, duration: 0.25, ease: "none" }, item.t);
-    tl.to(state, { p: 1, duration: 0.8, ease: "power3.out", onUpdate: () => write(item, state.p) }, item.t);
+    tl.to(count, { p: 1, duration: item.after ? 1.1 : 0.8, ease: "power3.out", onUpdate: () => write(item, count.p) }, item.t);
   });
+  labels.filter((item) => item.text).forEach(({ node, t }) => tl.from(node, { opacity: 0, duration: 0.4, ease: "none" }, t));
 
-  tl.timeScale(tl.duration() / Math.max(0.1, num(el, "data-duration", DURATION)));
+  // 2 Speichern
+  tl.to(measures, { opacity: 0.35, duration: 0.6, ease: "power1.inOut" }, store);
+  tl.to(state, { tank: full.tank, duration: 1.4, ease: "sine.inOut" }, store);
+  tl.to(state, { energy: 1, duration: 0.4, ease: "power2.out" }, store);
+  tl.to(state, { energy: 0.25, duration: 0.9, ease: "power1.inOut" }, store + 0.7);
+
+  // 3 Zapfen
+  const flows = [{ node: water.hot }, { node: water.cold }];
+  tl.to(pattern, { x: 39.04, duration: 0.6, ease: "power2.inOut" }, pour);
+  tl.fromTo(led, { fill: getComputedStyle(led).fill }, { fill: hot, duration: 0.3, ease: "none", immediateRender: false }, pour + 0.35);
+  draw(flows[0], pour + 0.4, 0.75, "power1.in");
+  tl.to(state, { head: 1, duration: 0.22, ease: "power2.in" }, pour + 1.15);
+  tl.to(state, { pot: full.pot, duration: end - pour - 1.65, ease: "none" }, pour + 1.35);
+  tl.to(state, { tank: 0.72, duration: refill - pour - 0.4, ease: "sine.in" }, pour + 0.4);
+  tl.to(state, { energy: 0.7, duration: 0.5, ease: "power1.out" }, pour + 0.5);
+
+  // 4 Nachfließen
+  draw(flows[1], refill, 0.6, "power1.in");
+  tl.to(state, { tank: full.tank, duration: end - refill - 0.6, ease: "sine.inOut" }, refill + 0.6);
+  tl.to(state, { tail: 1, duration: 0.22, ease: "power2.in" }, end - 0.3);
+  tl.to(state, { energy: 0, duration: 0.8, ease: "power1.out" }, end - 0.8);
+
+  tl.timeScale(end / Math.max(0.1, num(el, "data-duration", DURATION)));
+
+  // Texte in der Section, die zu einem Schritt gehören
+  const scope = el.closest("section, [class*='section']") || document;
+  const texts = Array.from(scope.querySelectorAll("[data-drawing-step]"));
+  let step = null;
+  const syncStep = () => {
+    if (!texts.length) return;
+    const t = tl.time();
+    const now = t <= 0 || t >= end ? 0 : t < store ? 1 : t < pour ? 2 : t < refill ? 3 : 4;
+    if (now === step) return;
+    step = now;
+    texts.forEach((node) => {
+      const active = node.getAttribute("data-drawing-step").split(/[\s,]+/).includes(String(now));
+      node.toggleAttribute("data-drawing-dim", now > 1 && !active);
+    });
+  };
 
   const restart = () => {
-    lines.forEach(hide);
-    dims.forEach((item) => write(item, 0));
+    lines.concat(flows).forEach(hide);
+    numbers.forEach((item) => write(item, 0));
     tl.restart();
   };
-  addButton(el, tl, restart);
+  const refresh = addButton(el, tl, restart);
+  let time = 0;
+  const update = () => { refresh(); syncStep(); };
+  tl.eventCallback("onUpdate", update);
+  tl.eventCallback("onComplete", update);
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tick = (_, delta) => {
+    const done = tl.progress() >= 1;
+    if (tl.progress() <= 0 || (tl.paused() && !done) || (done && reduced)) return;
+    time += Math.min(delta, 50) / 1000 * (done ? 0.45 : 1);           // am Ende nur noch ganz leicht
+    paint(water, state, time);
+  };
+
+  // Nur rechnen, solange die Zeichnung zu sehen ist
+  let away = false;
+  new IntersectionObserver(([entry]) => {
+    gsap.ticker.remove(tick);
+    if (entry.isIntersecting) {
+      gsap.ticker.add(tick);
+      if (away) { away = false; tl.play(); }
+    } else if (tl.isActive()) {
+      away = true;
+      tl.pause();
+    }
+    refresh();
+  }).observe(el);
 
   // Reduzierte Bewegung: steht fertig da, läuft nur auf Klick
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (reduced) {
     tl.progress(1);
+    paint(water, state, 0);
+    update();
     return;
   }
 
@@ -354,11 +536,11 @@ function animate(el, { lines, fills, dims, window_, pattern, led }) {
   const play = () => gsap.delayedCall(num(el, "data-delay", 0), () => { if (!used) tl.play(); });
   ScrollTrigger.create({
     trigger: el,
-    // Steht die Zeichnung beim Laden schon im Bild, geht es sofort los.
+    // Start, wenn die Hälfte zu sehen ist. Steht die Zeichnung beim Laden schon im Bild, geht es sofort los.
     // Ganz unten auf der Seite greift das Ende des Scrollwegs, sonst würde der Start nie erreicht.
     start: () => Math.min(
       ScrollTrigger.maxScroll(window) - 2,
-      el.getBoundingClientRect().top + window.scrollY - window.innerHeight * START
+      el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2 - window.innerHeight
     ),
     once: true,
     onEnter: play,
@@ -378,7 +560,7 @@ function findButton(el) {
 
 function addButton(el, tl, restart) {
   const slot = findButton(el);
-  if (!slot) return;
+  if (!slot) return () => {};
 
   const button = document.createElement("button");
   button.type = "button";
@@ -402,13 +584,11 @@ function addButton(el, tl, restart) {
     button.setAttribute("aria-label", state);
     button.setAttribute("data-state", running ? "pause" : "play");       // welches Icon zu sehen ist
   };
-  tl.eventCallback("onUpdate", update);
-  tl.eventCallback("onComplete", update);
-
   button.addEventListener("click", () => {
     if (tl.progress() >= 1) restart();
     else tl.paused(!tl.paused());
     update();
   });
   update();
+  return update;
 }

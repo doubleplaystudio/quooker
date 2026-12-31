@@ -3,9 +3,10 @@
    Anpassbar auf dem Element:
      --drawing-stroke   Strichstärke der Armatur in Pixeln (Default 1.25)
      --drawing-fill     Tönung der Flächen, 0 = reine Linien (Default 1)
-     --drawing-led      Farbe des LED-Rings (Default: Linienfarbe) */
+     --drawing-led      Farbe des LED-Rings, bevor gezapft wird (Default: Linienfarbe)
+     --drawing-hot      Farbe für kochendes Wasser und den LED-Ring beim Zapfen (Default #e6234a) */
 [data-tap-drawing] {
-  aspect-ratio: 806 / 1530;                /* hält den Platz frei, bevor das JS da ist */
+  aspect-ratio: 1150 / 1450;               /* hält den Platz frei, bevor das JS da ist */
 }
 [data-tap-drawing] svg {
   display: block;
@@ -21,7 +22,15 @@
 }
 [data-tap-drawing] [data-line="detail"] { --weight: .6; stroke-opacity: .9; }
 [data-tap-drawing] [data-line="dim"]    { --weight: .6; stroke-opacity: .7; }
-[data-tap-drawing] [data-line="cable"]  { --weight: 1.6; }
+
+/* Wasser */
+[data-tap-drawing] [data-water="front"]  { fill: var(--drawing-hot, #e6234a); fill-opacity: .75; }
+[data-tap-drawing] [data-water="back"]   { fill: var(--drawing-hot, #e6234a); fill-opacity: .4; }
+[data-tap-drawing] [data-water="stream"] { stroke: var(--drawing-hot, #e6234a); stroke-width: 24px; }
+[data-tap-drawing] [data-water="ripple"] { fill: none; stroke: currentColor; stroke-opacity: .45; stroke-width: 2px; stroke-dasharray: 34 22; }
+[data-tap-drawing] [data-flow] { fill: none; stroke-width: 9px; }
+[data-tap-drawing] [data-flow="hot"]  { stroke: var(--drawing-hot, #e6234a); }
+[data-tap-drawing] [data-flow="cold"] { stroke: currentColor; stroke-opacity: .55; }
 
 [data-tap-drawing] [data-fill] { fill: currentColor; }
 [data-tap-drawing] [data-fill="steel"] { fill-opacity: calc(.055 * var(--drawing-fill, 1)); }
@@ -31,11 +40,22 @@
 
 [data-tap-drawing] text {
   fill: currentColor;
-  font-size: 27.6px;                       /* Einheiten der Zeichnung, skaliert mit */
+  /* skaliert mit der Zeichnung, aber nie kleiner als 12 px auf dem Bildschirm */
+  font-size: max(28px, calc(12px * var(--drawing-unit, 1)));
   letter-spacing: 0;
   line-height: 1;
   text-transform: none;
 }
+
+[data-tap-drawing] text[data-size="small"] {
+  font-size: max(25px, calc(10.5px * var(--drawing-unit, 1)));
+  fill-opacity: .8;
+}
+[data-tap-drawing] text[data-size="large"] { font-size: max(40px, calc(13px * var(--drawing-unit, 1))); }
+
+/* Texte der Section, deren Schritt gerade nicht läuft */
+[data-drawing-step] { transition: opacity .4s ease; }
+[data-drawing-step][data-drawing-dim] { opacity: .35; }
 
 /* Play/Pause-Button. Farbe = Textfarbe des Divs.
      --drawing-button-size    Durchmesser (Default 46px)

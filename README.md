@@ -124,40 +124,49 @@ horizontal. Lässt sich mit `data-tile-hover` kombinieren.
 - **Bildausschnitt:** Das Bild wird dafür leicht vergrößert, bei Stärke 8 auf 116 %. Wichtiges nicht ganz an den Rand legen.
 - **Reduzierte Bewegung:** kein Parallax, das Bild behält seine Originalgröße.
 
-## Technische Zeichnung
+## Technische Zeichnung (System)
 
-`data-tap-drawing` auf ein **leeres Div** setzen. Das Modul zeichnet die Armatur mit allen Maßen als SVG hinein. Sobald
-sie ins Bild scrollt, baut sie sich einmalig von oben nach unten auf und die Maße zählen hoch.
+`data-tap-drawing` auf ein **leeres Div** setzen. Das Modul zeichnet Armatur und System als SVG hinein und erklärt
+den Ablauf, sobald die Hälfte zu sehen ist:
+
+1. **Aufbau:** Armatur, Arbeitsplatte, Reservoir, CUBE und CO₂-Zylinder von oben nach unten.
+2. **Speichern:** Das Reservoir füllt sich, 108 °C zählt hoch, die Maße treten zurück.
+3. **Zapfen:** Ring dreht, LED wird rot, kochendes Wasser läuft bis in den Topf.
+4. **Nachfließen:** Kaltwasser läuft ins Reservoir nach. Danach bewegt sich das Wasser nur noch leicht.
 
 **In Webflow einstellen:**
 - **Linienfarbe:** Textfarbe des Divs, z. B. `#f7f6f1`. Der Hintergrund kommt von der Section, z. B. `#59111e`.
-- **Schrift:** kommt vom Div, ohne Angabe vom ersten Text der Seite. Die Größe skaliert mit der Zeichnung.
-- **Größe:** nur die Breite angeben, die Höhe folgt (rund 1,9 × Breite). Passend zur Bildschirmhöhe z. B. `width: 45svh`
+- **Schrift:** kommt vom Div, ohne Angabe vom ersten Text der Seite.
+- **Größe:** nur die Breite angeben, die Höhe folgt (rund 1,26 × Breite). Damit alles unter die Nav passt: `width: 66svh`
   mit `max-width: 100%`.
 
 | Attribut | Wirkung |
 |---|---|
-| `data-duration="4.5"` | Dauer in Sekunden |
+| `data-duration="7"` | Dauer in Sekunden |
 | `data-delay="0.2"` | Verzögerung in Sekunden |
 
 | CSS-Variable (auf dem Div) | Wirkung |
 |---|---|
-| `--drawing-stroke` | Strichstärke der Armatur in Pixeln, Default `1.25`. Bleibt auf jedem Breakpoint gleich |
+| `--drawing-stroke` | Strichstärke in Pixeln, Default `1.25`. Bleibt auf jedem Breakpoint gleich |
 | `--drawing-fill` | Tönung der Flächen, Default `1` (`0` = reine Linien) |
-| `--drawing-led` | Farbe des LED-Rings, Default Linienfarbe |
+| `--drawing-hot` | Kochendes Wasser und LED-Ring beim Zapfen, Default `#e6234a` |
+| `--drawing-led` | LED-Ring, bevor gezapft wird, Default Linienfarbe |
 
-**Play-Button (optional):** `data-tap-drawing-button` auf ein zweites leeres Div in derselben Section setzen und in
-Webflow frei positionieren, z. B. absolut unten rechts. Der Ring zeigt den Fortschritt, ein Klick pausiert oder setzt
-fort, am Ende startet die Zeichnung neu. Die Farbe ist die Textfarbe des Divs.
+**Copy koppeln (optional):** `data-drawing-step="2"` auf Textelemente in derselben Section. Solange ein anderer Schritt
+läuft, treten sie zurück. `2` = Speichern, `3` = Zapfen und Filtern, `4` = Nachfließen, mehrere mit Komma (`"3,4"`).
+
+**Play-Button (optional):** `data-tap-drawing-button` auf ein zweites leeres Div in derselben Section setzen und nah an
+der Zeichnung positionieren. Der Ring zeigt den Fortschritt, ein Klick pausiert oder setzt fort, am Ende startet die
+Zeichnung neu. Die Farbe ist die Textfarbe des Divs.
 
 | CSS-Variable (auf dem Button-Div) | Wirkung |
 |---|---|
 | `--drawing-button-size` | Durchmesser, Default `46px` |
 | `--drawing-button-track` | Deckkraft des leeren Rings, Default `.25` |
 
-- **Tempo:** `SWEEP` in `src/modules/tap-drawing.js` legt fest, wann der Aufbau bei welcher Höhe ankommt.
-- **Maße ändern:** Alle Koordinaten und Zahlen stehen in `src/modules/tap-drawing.js` in `drawing()`, der Text für
-  Screenreader oben in `LABEL`.
+- **Tempo:** `STEPS` und `SWEEP` in `src/modules/tap-drawing.js`.
+- **Zeichnung ändern:** Alle Koordinaten und Beschriftungen stehen dort in `drawing()`, der Text für Screenreader in `LABEL`.
+- **Maßstab:** Die Armatur ist maßhaltig, das System darunter schematisch.
 - **Reduzierte Bewegung:** Die Zeichnung steht sofort fertig da und läuft nur auf Klick.
 
 ## Entwickeln & Releases

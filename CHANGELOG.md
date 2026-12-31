@@ -2,6 +2,15 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.12.0 – 2026-12-31
+- Technische Zeichnung erklärt jetzt das System: Unter der Arbeitsplatte stehen Reservoir, CUBE und CO₂-Zylinder. Nach dem
+  Aufbau füllt sich das Reservoir, der LED-Ring wird rot, kochendes Wasser läuft bis in den Topf und Kaltwasser fließt nach.
+- **Neues Seitenverhältnis** (1150 × 1450): Breite des Divs in Webflow anpassen, z. B. `min(100%, 66svh)`.
+- Neu: `data-drawing-step` auf Textelementen lässt die Copy passend zum Schritt aufleuchten.
+- Neu: `--drawing-hot` für die Farbe des kochenden Wassers.
+- Start erst, wenn die halbe Zeichnung zu sehen ist. Außerhalb des Bildschirms pausiert die Animation.
+- Beschriftungen werden auf kleinen Bildschirmen nicht kleiner als 12 px (Nebenangaben 10,5 px).
+
 ## 1.11.1 – 2026-12-31
 - Technische Zeichnung: Angabe zur maximalen Plattenstärke entfernt.
 - Fix: Feine Nahtstelle oben in der Mitte des Auslaufs geschlossen.
