@@ -2,6 +2,10 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.11.1 – 2026-12-31
+- Technische Zeichnung: Angabe zur maximalen Plattenstärke entfernt.
+- Fix: Feine Nahtstelle oben in der Mitte des Auslaufs geschlossen.
+
 ## 1.11.0 – 2026-12-31
 - Technische Zeichnung: Der Aufbau läuft jetzt von oben nach unten.
 - Neu: `data-tap-drawing-button` auf einem leeren Div in derselben Section wird zum runden Play/Pause-Button mit

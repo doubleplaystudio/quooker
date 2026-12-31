@@ -33,7 +33,7 @@ const VIEW = [200, 220, 806, 1530];      // muss zum aspect-ratio in der CSS pas
 const SWEEP = [[226, 0], [430, 0.75], [600, 1.35], [832, 2.05], [980, 2.6], [1563, 3.3], [1745, 3.75]];
 const NS = "http://www.w3.org/2000/svg";
 const LABEL = "Technische Zeichnung Quooker Flex Square: Breite 251,5 mm, Höhe 291 mm, Ausladung 220 mm, "
-  + "Auslaufhöhe 214 mm, Auslauf Ø 23 mm, Korpus Ø 40 mm, Lochbohrung Ø 35 mm, Arbeitsplatte maximal 50 mm stark, "
+  + "Auslaufhöhe 214 mm, Auslauf Ø 23 mm, Korpus Ø 40 mm, Lochbohrung Ø 35 mm, "
   + "Anschlussschläuche 500 mm.";
 
 let count = 0;
@@ -90,10 +90,10 @@ function drawing() {
   const verticals = (xs, y0, y1, type = "detail") => xs.forEach((x) => line(`M${x} ${y0}V${y1}`, type));
 
   // Auslauf, von der Mitte oben nach beiden Seiten
-  line("M593.6 292.3H452.5A83 83 0 0 0 369.5 375.3V430");
-  line("M593.6 292.3H734.7A83 83 0 0 1 817.7 375.3V555.8");
-  line("M593.6 334.7H453.6A41 41 0 0 0 412.6 375.7V430");
-  line("M593.6 334.7H734.7A41 41 0 0 1 775.7 375.7V555.8");
+  line("M594.6 292.3H452.5A83 83 0 0 0 369.5 375.3V430");
+  line("M592.6 292.3H734.7A83 83 0 0 1 817.7 375.3V555.8");
+  line("M594.6 334.7H453.6A41 41 0 0 0 412.6 375.7V430");
+  line("M592.6 334.7H734.7A41 41 0 0 1 775.7 375.7V555.8");
   line("M369.5 374.5H412.6");
   line("M369.5 430H412.6");
   fill("M817.7 555.8V375.3A83 83 0 0 0 734.7 292.3H452.5A83 83 0 0 0 369.5 375.3V430H412.6V375.7"
@@ -212,8 +212,6 @@ function drawing() {
   horizontal(391, 797, 476.5, 561, 627, [400, 456], 503, { value: 220 });
   dim("M795 430H844");
   number(851, 432, at(430) + 0.15, { anchor: "start", before: "Ø", value: 23 });
-  number(977, 608, at(437), { turn: true, anchor: "start", before: "max. Stärke ", value: 50 });
-  dim("M976 624V795L877 848");
   horizontal(660.5, 797.5, 757, 698, 759, [738, 738], 785, { before: "±", value: 70 });
   dim("M804 799H854");
   number(861, 801, at(799) + 0.15, { anchor: "start", before: "Ø", value: 40 });
