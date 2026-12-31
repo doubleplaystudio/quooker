@@ -124,6 +124,32 @@ horizontal. Lässt sich mit `data-tile-hover` kombinieren.
 - **Bildausschnitt:** Das Bild wird dafür leicht vergrößert, bei Stärke 8 auf 116 %. Wichtiges nicht ganz an den Rand legen.
 - **Reduzierte Bewegung:** kein Parallax, das Bild behält seine Originalgröße.
 
+## Technische Zeichnung
+
+`data-tap-drawing` auf ein **leeres Div** setzen. Das Modul zeichnet die Armatur mit allen Maßen als SVG hinein. Sobald
+sie ins Bild scrollt, ziehen sich die Linien einmalig auf und die Maße zählen hoch.
+
+**In Webflow einstellen:**
+- **Linienfarbe:** Textfarbe des Divs, z. B. `#f7f6f1`. Der Hintergrund kommt von der Section, z. B. `#59111e`.
+- **Schrift:** wird vom Div geerbt. Die Größe skaliert mit der Zeichnung.
+- **Größe:** nur die Breite angeben, die Höhe folgt (rund 1,9 × Breite). Passend zur Bildschirmhöhe z. B. `width: 45svh`
+  mit `max-width: 100%`.
+
+| Attribut | Wirkung |
+|---|---|
+| `data-duration="4.5"` | Dauer in Sekunden |
+| `data-delay="0.2"` | Verzögerung in Sekunden |
+
+| CSS-Variable (auf dem Div) | Wirkung |
+|---|---|
+| `--drawing-stroke` | Strichstärke der Armatur in Pixeln, Default `1.25`. Bleibt auf jedem Breakpoint gleich |
+| `--drawing-fill` | Tönung der Flächen, Default `1` (`0` = reine Linien) |
+| `--drawing-led` | Farbe des LED-Rings, Default Linienfarbe |
+
+- **Maße ändern:** Alle Koordinaten und Zahlen stehen in `src/modules/tap-drawing.js` in `drawing()`, der Text für
+  Screenreader oben in `LABEL`.
+- **Reduzierte Bewegung:** Die Zeichnung steht sofort fertig da.
+
 ## Entwickeln & Releases
 
 ```

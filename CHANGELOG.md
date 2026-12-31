@@ -2,6 +2,11 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.10.0 – 2026-12-31
+- Technische Zeichnung: Mit `data-tap-drawing` auf einem leeren Div baut sich die Armatur beim Scrollen als Linienzeichnung
+  auf, die Maße zählen hoch. Reines SVG, Linienfarbe und Schrift kommen aus Webflow.
+- Optional: `data-duration`, `data-delay` sowie `--drawing-stroke`, `--drawing-fill` und `--drawing-led`.
+
 ## 1.9.0 – 2026-12-30
 - Water Text: Wasser deutlich kräftiger. Wellen gut doppelt so hoch, stärkeres Schwappen, mehr Kontrast zum leeren Text,
   Dauer 3 statt 2,2 Sekunden. Ruhiger wie vorher: `data-water-wave="0.5"`.

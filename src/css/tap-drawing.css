@@ -1,0 +1,38 @@
+/* Quooker – Tap Drawing (JS: modules/tap-drawing.js)
+   Linienfarbe = Textfarbe des Divs, Schrift wird geerbt.
+   Anpassbar auf dem Element:
+     --drawing-stroke   Strichstärke der Armatur in Pixeln (Default 1.25)
+     --drawing-fill     Tönung der Flächen, 0 = reine Linien (Default 1)
+     --drawing-led      Farbe des LED-Rings (Default: Linienfarbe) */
+[data-tap-drawing] {
+  aspect-ratio: 806 / 1530;                /* hält den Platz frei, bevor das JS da ist */
+}
+[data-tap-drawing] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+[data-tap-drawing] [data-line] {
+  --weight: 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: calc(var(--drawing-stroke, 1.25) * var(--weight) * var(--drawing-unit, 1) * 1px);
+}
+[data-tap-drawing] [data-line="detail"] { --weight: .6; stroke-opacity: .9; }
+[data-tap-drawing] [data-line="dim"]    { --weight: .6; stroke-opacity: .7; }
+[data-tap-drawing] [data-line="cable"]  { --weight: 1.6; }
+
+[data-tap-drawing] [data-fill] { fill: currentColor; }
+[data-tap-drawing] [data-fill="steel"] { fill-opacity: calc(.055 * var(--drawing-fill, 1)); }
+[data-tap-drawing] [data-fill="hose"]  { fill-opacity: calc(.1 * var(--drawing-fill, 1)); }
+[data-tap-drawing] [data-fill="brass"] { fill-opacity: calc(.17 * var(--drawing-fill, 1)); }
+[data-tap-drawing] [data-fill="led"]   { fill: var(--drawing-led, currentColor); }
+
+[data-tap-drawing] text {
+  fill: currentColor;
+  font-size: 27.6px;                       /* Einheiten der Zeichnung, skaliert mit */
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+}
