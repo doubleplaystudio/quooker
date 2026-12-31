@@ -1,5 +1,5 @@
 /* Quooker – Tap Drawing (JS: modules/tap-drawing.js)
-   Linienfarbe = Textfarbe des Divs, Schrift wird geerbt.
+   Linienfarbe = Textfarbe des Divs. Schrift vom Div, sonst vom ersten Text der Seite.
    Anpassbar auf dem Element:
      --drawing-stroke   Strichstärke der Armatur in Pixeln (Default 1.25)
      --drawing-fill     Tönung der Flächen, 0 = reine Linien (Default 1)
@@ -35,4 +35,49 @@
   letter-spacing: 0;
   line-height: 1;
   text-transform: none;
+}
+
+/* Play/Pause-Button. Farbe = Textfarbe des Divs.
+     --drawing-button-size    Durchmesser (Default 46px)
+     --drawing-button-track   Deckkraft des leeren Rings (Default .25) */
+[data-tap-drawing-button] {
+  width: var(--drawing-button-size, 46px);
+  height: var(--drawing-button-size, 46px);
+}
+[data-tap-drawing-button] button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-tap-drawing-button] button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+[data-tap-drawing-button] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+[data-tap-drawing-button] [data-part] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  transition: opacity .25s, stroke-opacity .25s;
+}
+[data-tap-drawing-button] [data-part="track"] { stroke-opacity: var(--drawing-button-track, .25); }
+[data-tap-drawing-button] [data-part="pause"] { stroke-width: 1.25; }
+[data-tap-drawing-button] [data-part="play"]  { fill: currentColor; stroke-linejoin: round; }
+[data-tap-drawing-button] [data-state="pause"] [data-part="play"],
+[data-tap-drawing-button] [data-state="play"] [data-part="pause"] { opacity: 0; }
+@media (hover: hover) {
+  [data-tap-drawing-button] button:hover [data-part="track"] { stroke-opacity: .6; }
 }

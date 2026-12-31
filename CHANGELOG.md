@@ -2,6 +2,12 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.11.0 – 2026-12-31
+- Technische Zeichnung: Der Aufbau läuft jetzt von oben nach unten.
+- Neu: `data-tap-drawing-button` auf einem leeren Div in derselben Section wird zum runden Play/Pause-Button mit
+  Fortschrittsring. Ist die Zeichnung fertig, startet er sie neu.
+- Fix: Die Maße stehen in der Schrift der Seite, auch wenn das Div in Webflow keine eigene Schrift hat.
+
 ## 1.10.0 – 2026-12-31
 - Technische Zeichnung: Mit `data-tap-drawing` auf einem leeren Div baut sich die Armatur beim Scrollen als Linienzeichnung
   auf, die Maße zählen hoch. Reines SVG, Linienfarbe und Schrift kommen aus Webflow.

@@ -127,11 +127,11 @@ horizontal. Lässt sich mit `data-tile-hover` kombinieren.
 ## Technische Zeichnung
 
 `data-tap-drawing` auf ein **leeres Div** setzen. Das Modul zeichnet die Armatur mit allen Maßen als SVG hinein. Sobald
-sie ins Bild scrollt, ziehen sich die Linien einmalig auf und die Maße zählen hoch.
+sie ins Bild scrollt, baut sie sich einmalig von oben nach unten auf und die Maße zählen hoch.
 
 **In Webflow einstellen:**
 - **Linienfarbe:** Textfarbe des Divs, z. B. `#f7f6f1`. Der Hintergrund kommt von der Section, z. B. `#59111e`.
-- **Schrift:** wird vom Div geerbt. Die Größe skaliert mit der Zeichnung.
+- **Schrift:** kommt vom Div, ohne Angabe vom ersten Text der Seite. Die Größe skaliert mit der Zeichnung.
 - **Größe:** nur die Breite angeben, die Höhe folgt (rund 1,9 × Breite). Passend zur Bildschirmhöhe z. B. `width: 45svh`
   mit `max-width: 100%`.
 
@@ -146,9 +146,19 @@ sie ins Bild scrollt, ziehen sich die Linien einmalig auf und die Maße zählen 
 | `--drawing-fill` | Tönung der Flächen, Default `1` (`0` = reine Linien) |
 | `--drawing-led` | Farbe des LED-Rings, Default Linienfarbe |
 
+**Play-Button (optional):** `data-tap-drawing-button` auf ein zweites leeres Div in derselben Section setzen und in
+Webflow frei positionieren, z. B. absolut unten rechts. Der Ring zeigt den Fortschritt, ein Klick pausiert oder setzt
+fort, am Ende startet die Zeichnung neu. Die Farbe ist die Textfarbe des Divs.
+
+| CSS-Variable (auf dem Button-Div) | Wirkung |
+|---|---|
+| `--drawing-button-size` | Durchmesser, Default `46px` |
+| `--drawing-button-track` | Deckkraft des leeren Rings, Default `.25` |
+
+- **Tempo:** `SWEEP` in `src/modules/tap-drawing.js` legt fest, wann der Aufbau bei welcher Höhe ankommt.
 - **Maße ändern:** Alle Koordinaten und Zahlen stehen in `src/modules/tap-drawing.js` in `drawing()`, der Text für
   Screenreader oben in `LABEL`.
-- **Reduzierte Bewegung:** Die Zeichnung steht sofort fertig da.
+- **Reduzierte Bewegung:** Die Zeichnung steht sofort fertig da und läuft nur auf Klick.
 
 ## Entwickeln & Releases
 
