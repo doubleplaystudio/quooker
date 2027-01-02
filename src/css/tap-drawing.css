@@ -4,7 +4,9 @@
      --drawing-stroke   Strichstärke der Armatur in Pixeln (Default 1.25)
      --drawing-fill     Tönung der Flächen, 0 = reine Linien (Default 1)
      --drawing-led      Farbe des LED-Rings, bevor gezapft wird (Default: Linienfarbe)
-     --drawing-hot      Farbe für kochendes Wasser und den LED-Ring beim Zapfen (Default #e6234a) */
+     --drawing-hot      Farbe für kochendes Wasser und den LED-Ring beim Zapfen (Default #e6234a)
+     --drawing-cool     Farbe für Gekühltes und den LED-Ring beim Sprudeln (Default #9fd0ff)
+     --drawing-cool-water  Farbe des Wassers in CUBE und Glas (Default #3f7bd0) */
 [data-tap-drawing] {
   aspect-ratio: 1150 / 1450;               /* hält den Platz frei, bevor das JS da ist */
 }
@@ -28,8 +30,14 @@
 [data-tap-drawing] [data-water="back"]   { fill: var(--drawing-hot, #e6234a); fill-opacity: .4; }
 [data-tap-drawing] [data-water="stream"] { stroke: var(--drawing-hot, #e6234a); stroke-width: 24px; }
 [data-tap-drawing] [data-water="ripple"] { fill: none; stroke: currentColor; stroke-opacity: .45; stroke-width: 2px; stroke-dasharray: 34 22; }
+[data-tap-drawing] [data-tone="cool"] [data-water="front"] { fill: var(--drawing-cool-water, #3f7bd0); fill-opacity: .85; }
+[data-tap-drawing] [data-tone="cool"] [data-water="back"]  { fill: var(--drawing-cool-water, #3f7bd0); fill-opacity: .45; }
+[data-tap-drawing] [data-water="stream"][data-tone="cool"] { stroke: var(--drawing-cool-water, #3f7bd0); stroke-width: 20px; }
+[data-tap-drawing] [data-water="fizz"] { fill: none; stroke: currentColor; stroke-width: 4.5px; stroke-linecap: round; stroke-dasharray: 0 19; }
+[data-tap-drawing] [data-bubble] { fill: currentColor; opacity: 0; }
 [data-tap-drawing] [data-flow] { fill: none; stroke-width: 9px; }
 [data-tap-drawing] [data-flow="hot"]  { stroke: var(--drawing-hot, #e6234a); }
+[data-tap-drawing] [data-flow="cool"] { stroke: var(--drawing-cool, #9fd0ff); }
 [data-tap-drawing] [data-flow="cold"] { stroke: currentColor; stroke-opacity: .55; }
 
 [data-tap-drawing] [data-fill] { fill: currentColor; }

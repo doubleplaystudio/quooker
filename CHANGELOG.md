@@ -2,6 +2,12 @@
 
 Release-Tags heißen genau wie die Version, ohne `v`. Neueste zuerst.
 
+## 1.13.0 – 2027-01-02
+- Technische Zeichnung: Neuer letzter Schritt „Sprudeln“. Der CUBE füllt sich, CO₂ perlt aus dem Zylinder hinein, der
+  LED-Ring wird blau, und Sprudelwasser läuft in ein Glas. Ansteuerbar in der Copy mit `data-drawing-step="5"`.
+- Die Animation dauert jetzt 10 statt 7 Sekunden.
+- Neu: `--drawing-cool` (Leitung und LED) und `--drawing-cool-water` (Wasser in CUBE und Glas).
+
 ## 1.12.0 – 2026-12-31
 - Technische Zeichnung erklärt jetzt das System: Unter der Arbeitsplatte stehen Reservoir, CUBE und CO₂-Zylinder. Nach dem
   Aufbau füllt sich das Reservoir, der LED-Ring wird rot, kochendes Wasser läuft bis in den Topf und Kaltwasser fließt nach.

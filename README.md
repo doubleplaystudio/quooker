@@ -132,7 +132,9 @@ den Ablauf, sobald die Hälfte zu sehen ist:
 1. **Aufbau:** Armatur, Arbeitsplatte, Reservoir, CUBE und CO₂-Zylinder von oben nach unten.
 2. **Speichern:** Das Reservoir füllt sich, 108 °C zählt hoch, die Maße treten zurück.
 3. **Zapfen:** Ring dreht, LED wird rot, kochendes Wasser läuft bis in den Topf.
-4. **Nachfließen:** Kaltwasser läuft ins Reservoir nach. Danach bewegt sich das Wasser nur noch leicht.
+4. **Nachfließen:** Kaltwasser läuft ins Reservoir nach.
+5. **Sprudeln:** CO₂ perlt in den CUBE, LED wird blau, Sprudelwasser läuft in ein Glas. Danach bewegt sich das Wasser
+   nur noch leicht.
 
 **In Webflow einstellen:**
 - **Linienfarbe:** Textfarbe des Divs, z. B. `#f7f6f1`. Der Hintergrund kommt von der Section, z. B. `#59111e`.
@@ -142,7 +144,7 @@ den Ablauf, sobald die Hälfte zu sehen ist:
 
 | Attribut | Wirkung |
 |---|---|
-| `data-duration="7"` | Dauer in Sekunden |
+| `data-duration="10"` | Dauer in Sekunden |
 | `data-delay="0.2"` | Verzögerung in Sekunden |
 
 | CSS-Variable (auf dem Div) | Wirkung |
@@ -150,10 +152,13 @@ den Ablauf, sobald die Hälfte zu sehen ist:
 | `--drawing-stroke` | Strichstärke in Pixeln, Default `1.25`. Bleibt auf jedem Breakpoint gleich |
 | `--drawing-fill` | Tönung der Flächen, Default `1` (`0` = reine Linien) |
 | `--drawing-hot` | Kochendes Wasser und LED-Ring beim Zapfen, Default `#e6234a` |
+| `--drawing-cool` | Gekühlte Leitung und LED-Ring beim Sprudeln, Default `#9fd0ff` |
+| `--drawing-cool-water` | Wasser in CUBE und Glas, Default `#3f7bd0` |
 | `--drawing-led` | LED-Ring, bevor gezapft wird, Default Linienfarbe |
 
 **Copy koppeln (optional):** `data-drawing-step="2"` auf Textelemente in derselben Section. Solange ein anderer Schritt
-läuft, treten sie zurück. `2` = Speichern, `3` = Zapfen und Filtern, `4` = Nachfließen, mehrere mit Komma (`"3,4"`).
+läuft, treten sie zurück. `2` = Speichern, `3` = Zapfen und Filtern, `4` = Nachfließen, `5` = Sprudeln,
+mehrere mit Komma (`"3,4"`).
 
 **Play-Button (optional):** `data-tap-drawing-button` auf ein zweites leeres Div in derselben Section setzen und nah an
 der Zeichnung positionieren. Der Ring zeigt den Fortschritt, ein Klick pausiert oder setzt fort, am Ende startet die

@@ -10,10 +10,11 @@
                                  mit Fortschrittsring, am Ende startet er neu.
      data-drawing-step="2"     → auf Textelemente in derselben Section
                                  (optional). Sie leuchten auf, wenn der Schritt
-                                 läuft: 2 = Speichern, 3 = Zapfen, 4 = Nachfließen.
+                                 läuft: 2 = Speichern, 3 = Zapfen, 4 = Nachfließen,
+                                 5 = Sprudeln.
 
    Optional (auf data-tap-drawing):
-     data-duration="7"         → Dauer in Sekunden
+     data-duration="10"        → Dauer in Sekunden
      data-delay="0.2"          → Verzögerung in Sekunden
 
    Ablauf (Sekunden bei Standarddauer, siehe STEPS):
@@ -21,7 +22,8 @@
      2  Speichern   das Reservoir füllt sich, 108 °C zählt hoch, die Maße treten zurück
      3  Zapfen      Ring dreht, LED wird rot, kochendes Wasser läuft bis in den Topf
      4  Nachfließen Kaltwasser läuft ins Reservoir nach
-     Danach bleibt die Leitung rot und das Wasser bewegt sich nur noch leicht.
+     5  Sprudeln    CO₂ perlt in den CUBE, LED wird blau, Sprudelwasser läuft ins Glas
+     Danach bleiben beide Leitungen farbig und das Wasser bewegt sich nur noch leicht.
 
    So funktioniert es:
      - Linien, Flächen und Maße stehen unten als Koordinaten. Die Armatur hat die
@@ -36,19 +38,23 @@
    CSS: css/tap-drawing.css
    ===================================================== */
 
-const DURATION = 7;
+const DURATION = 10;
 const VIEW = [170, 215, 1150, 1450];     // muss zum aspect-ratio in der CSS passen
 // [y, Sekunde]: oben und an der Arbeitsplatte langsamer, am System schneller
 const SWEEP = [[226, 0], [430, 0.5], [600, 0.9], [832, 1.3], [1004, 1.65], [1640, 2.3]];
-const STEPS = { store: 2.5, pour: 4, refill: 5.6, end: 7 };
+const STEPS = { store: 2.5, pour: 4, refill: 5.6, chill: 7, end: 10.2 };
 const HOT = "#e6234a";                   // Fallback für --drawing-hot
+const COOL = "#9fd0ff";                  // Fallback für --drawing-cool
 const TANK = { x0: 346, x1: 504, y0: 1096, y1: 1624, r: 26 };       // Innenraum des Reservoirs
 const POT = { x0: 325, x1: 457, y0: 716, y1: 828.7, r: 17 };        // Innenraum des Topfs
+const GLASS = { x0: 354, x1: 428, y0: 722, y1: 826, r: 6 };         // Innenraum des Glases
+const CUBE = { x0: 900, x1: 1140, y0: 1232, y1: 1640, r: 6 };       // Wasser im CUBE, unter der Blende
 const SPOUT = { x: 390.9, y: 430 };
 const NS = "http://www.w3.org/2000/svg";
 const LABEL = "Schema des Systems: Unter der Arbeitsplatte hält ein vakuumisoliertes Reservoir Wasser auf 108 °C. "
   + "Beim Öffnen des Hahns kommt es mit 100 °C aus dem Auslauf, Kaltwasser fließt ins Reservoir nach. "
-  + "Daneben stehen optional der CUBE für gekühltes Wasser und ein CO₂-Zylinder. "
+  + "Optional kühlt der CUBE daneben Wasser und versetzt es mit Kohlensäure aus einem CO₂-Zylinder, "
+  + "dann kommt aus demselben Hahn Sprudelwasser. "
   + "Armatur: Breite 251,5 mm, Höhe 291 mm, Ausladung 220 mm.";
 
 let count = 0;
@@ -214,10 +220,10 @@ function drawing() {
   line("M200 1640H1290");
 
   // Topf unter dem Auslauf
-  line("M322 716V811.7A20 20 0 0 0 342 831.7H391");
-  line("M460 716V811.7A20 20 0 0 1 440 831.7H391");
-  line("M322 740H300V752H322");
-  line("M460 740H482V752H460");
+  line("M322 716V811.7A20 20 0 0 0 342 831.7H391", "pot");
+  line("M460 716V811.7A20 20 0 0 1 440 831.7H391", "pot");
+  line("M322 740H300V752H322", "pot");
+  line("M460 740H482V752H460", "pot");
 
   const label = (x, y, text, options) => labels.push({ x, y, text, t: at(y) + 0.2, ...options });
   label(600, 966, "Kochend");
@@ -252,7 +258,8 @@ function drawing() {
 
   // Temperaturen gehören nicht zu den Maßen: Sie zählen in ihrem Schritt hoch und bleiben stehen
   labels.push({ x: 425, y: 1362, before: "", value: 108, after: " °C", large: true, t: STEPS.store });
-  labels.push({ x: 484, y: 640, before: "", value: 100, after: " °C", large: true, anchor: "start", t: STEPS.pour + 0.9 });
+  labels.push({ x: 484, y: 640, before: "", value: 100, after: " °C", large: true, anchor: "start", t: STEPS.pour + 0.9, key: "hot" });
+  labels.push({ x: 484, y: 640, text: "Sprudelnd", large: true, anchor: "start", t: STEPS.chill + 1.95, key: "cool" });
 
   return { lines, fills, dims, labels };
 }
@@ -277,22 +284,46 @@ function build(el) {
   }, make("clipPath", { id: id + name }, defs));
   clipTo("-tank", { ...TANK, y0: TANK.y0 + TANK.r });
   clipTo("-pot", POT);
+  clipTo("-glass", GLASS);
+  clipTo("-cube", CUBE);
 
   // Wasser liegt ganz hinten: je zwei Wellen in Reservoir und Topf, der Strahl, dann die Leitungen
-  const pool = (name) => {
-    const g = make("g", { "clip-path": `url(#${id}${name})` }, svg);
+  const pool = (name, parent = svg, tone = "") => {
+    const g = make("g", { "clip-path": `url(#${id}${name})`, "data-tone": tone }, parent);
     return ["back", "front"].map((part) => make("path", { "data-water": part }, g));
   };
+  const bubbles = (n, parent) => Array.from({ length: n }, (_, i) => ({
+    node: make("circle", { r: r(2.2 + ((i * 7) % 5) * 0.55), "data-bubble": "" }, parent),
+    at: (i * 0.618) % 1,                                   // gleichmäßig verteilt, ohne Muster
+    x: (i * 0.739 + 0.08) % 1,
+    speed: 0.75 + ((i * 5) % 7) * 0.09,
+  }));
+  const pot = make("g", {}, svg);
+  const glass = make("g", {}, svg);
   const water = {
     tank: pool("-tank"),
-    pot: pool("-pot"),
+    pot: pool("-pot", pot),
+    glass: pool("-glass", glass, "cool"),
+    cube: pool("-cube", svg, "cool"),
     stream: make("path", { "data-water": "stream" }, svg),
     ripple: make("path", { "data-water": "ripple" }, svg),
+    streamCool: make("path", { "data-water": "stream", "data-tone": "cool" }, svg),
+    fizz: make("path", { "data-water": "fizz" }, svg),
   };
+  water.cubeBubbles = bubbles(16, water.cube[0].parentNode);
+  water.cubeBubbles.forEach((b) => { b.x = b.x < 0.5 ? b.x * 0.5 : 0.5 + b.x * 0.5; });      // Mitte frei für die Beschriftung
+  water.glassBubbles = bubbles(9, water.glass[0].parentNode);
+  water.hoseBubbles = bubbles(5, svg);
+  make("path", { d: "M350 716L354 824A8 8 0 0 0 362 831.7H420A8 8 0 0 0 428 824L432 716", "data-line": "main" }, glass);
   const flow = (path, tone) => make("path", { d: path, pathLength: 1, "data-flow": tone }, svg);
   water.cold = flow("M797.35 1640V1080A16 16 0 0 0 781.35 1064H455", "cold");
-  water.hot = flow("M425 1048V1028A24 24 0 0 1 449 1004H754.85A24 24 0 0 0 778.85 980V880L796.7 846V375.3"
-    + "A62 62 0 0 0 734.7 313.3H452.9A62 62 0 0 0 390.9 375.3V430", "hot");
+  // Die Leitungen bleiben am Ende farbig. In der Armatur wechselt das Wasser, deshalb je ein eigenes Stück
+  const inTap = "L796.7 846V375.3A62 62 0 0 0 734.7 313.3H452.9A62 62 0 0 0 390.9 375.3V430";
+  water.hot = flow("M425 1048V1028A24 24 0 0 1 449 1004H754.85A24 24 0 0 0 778.85 980V880", "hot");
+  water.hotTap = flow("M778.85 880" + inTap, "hot");
+  water.cubeIn = flow("M797.35 1084H944A16 16 0 0 1 960 1100V1170", "cold");
+  water.cool = flow("M1060 1170V1028A24 24 0 0 0 1036 1004H840.55A24 24 0 0 1 816.55 980V880", "cool");
+  water.coolTap = flow("M816.55 880" + inTap, "cool");
 
   fills.forEach((item) => { item.node = make("path", { d: item.d, "data-fill": item.tone }, svg); });
 
@@ -314,8 +345,8 @@ function build(el) {
   lines.forEach((item) => {
     const isDim = item.type === "dim";
     item.node = make("path", {
-      d: item.d, pathLength: 1, "data-line": item.type === "dim-line" ? "dim" : item.type,
-    }, isDim ? measures : svg);
+      d: item.d, pathLength: 1, "data-line": { "dim-line": "dim", pot: "main" }[item.type] || item.type,
+    }, isDim ? measures : item.type === "pot" ? pot : svg);
   });
   const text = (item, parent) => {
     item.node = make("text", {
@@ -343,7 +374,7 @@ function build(el) {
   inheritFont(el);
   new ResizeObserver(measure).observe(el);
 
-  return { lines, fills, dims, labels, measures, window_, pattern, led, water };
+  return { lines, fills, dims, labels, measures, window_, pattern, led, water, pot, glass };
 }
 
 // Webflow setzt die Schrift meist auf Überschriften und Texte statt auf den Body.
@@ -383,15 +414,44 @@ function paint(water, state, time) {
   };
   pool(water.tank, TANK, state.tank, 1);
   pool(water.pot, POT, state.pot, 0.5);
+  pool(water.glass, GLASS, state.glass, 0.35);
+  pool(water.cube, CUBE, state.cube, 0.6);
 
   // Strahl: oben offen, solange der Hahn läuft, danach reißt er von oben ab
-  const end = POT.y1 - (POT.y1 - POT.y0) * state.pot + 2;
-  const y0 = SPOUT.y + (end - SPOUT.y) * state.tail;
-  const y1 = SPOUT.y + (end - SPOUT.y) * state.head;
-  const visible = y1 - y0 > 0.5;
-  water.stream.setAttribute("d", visible ? `M${SPOUT.x} ${r(y0)}V${r(y1)}` : "");
-  water.ripple.setAttribute("d", visible ? [-7, 0, 7].map((x) => `M${SPOUT.x + x} ${r(y0)}V${r(y1)}`).join("") : "");
+  const jet = (box, level, head, tail) => {
+    const end = box.y1 - (box.y1 - box.y0) * level + 2;
+    const y0 = SPOUT.y + (end - SPOUT.y) * tail;
+    const y1 = SPOUT.y + (end - SPOUT.y) * head;
+    return (x) => (y1 - y0 > 0.5 ? `M${SPOUT.x + x} ${r(y0)}V${r(y1)}` : "");
+  };
+  const hot = jet(POT, state.pot, state.head, state.tail);
+  water.stream.setAttribute("d", hot(0));
+  water.ripple.setAttribute("d", [-7, 0, 7].map(hot).join(""));
   water.ripple.style.strokeDashoffset = r(-time * 420);
+  const cool = jet(GLASS, state.glass, state.coolHead, state.coolTail);
+  water.streamCool.setAttribute("d", cool(0));
+  water.fizz.setAttribute("d", [-6, 1, 7].map(cool).join(""));
+  water.fizz.style.strokeDashoffset = r(-time * 420);
+
+  // Kohlensäure: steigt im Wasser auf und verschwindet an der Oberfläche
+  const rise = (list, box, level, rate) => list.forEach(({ node, at: start, x, speed }) => {
+    const p = (start + time * rate * speed) % 1;
+    const top = box.y1 - (box.y1 - box.y0) * level + 7;
+    const room = box.y1 - 8 - top;
+    const on = room > 0 ? state.fizz * Math.min(1, p * 8, (1 - p) * 8) : 0;
+    node.setAttribute("cx", r(box.x0 + 8 + (box.x1 - box.x0 - 16) * x + Math.sin(time * 3 + start * 9) * 2.5));
+    node.setAttribute("cy", r(box.y1 - 8 - Math.max(0, room) * p));
+    node.style.opacity = on.toFixed(2);
+  });
+  rise(water.cubeBubbles, CUBE, state.cube, 0.42);
+  rise(water.glassBubbles, GLASS, state.glass, 0.7);
+  // CO₂ auf dem Weg vom Zylinder in den CUBE: erst hoch, dann nach links
+  water.hoseBubbles.forEach(({ node, at: start }) => {
+    const way = ((start + time * 0.9) % 1) * 109;
+    node.setAttribute("cx", r(way < 28 ? 1221 : 1221 - (way - 28)));
+    node.setAttribute("cy", r(way < 28 ? 1290 - way : 1262));
+    node.style.opacity = state.gas.toFixed(2);
+  });
 }
 
 /* ---------- Animation ---------- */
@@ -401,18 +461,25 @@ const num = (el, name, fallback) => {
   return isNaN(v) ? fallback : v;
 };
 
-function animate(el, { lines, fills, dims, labels, measures, window_, pattern, led, water }) {
-  const full = { tank: 0.9, pot: 0.62, head: 1, tail: 1, energy: 0 };
+function animate(el, { lines, fills, dims, labels, measures, window_, pattern, led, water, pot, glass }) {
+  const full = {
+    tank: 0.9, pot: 0.62, head: 1, tail: 1, energy: 0,
+    cube: 0.86, glass: 0.72, coolHead: 1, coolTail: 1, fizz: 1, gas: 0,
+  };
   const hot = getComputedStyle(el).getPropertyValue("--drawing-hot").trim() || HOT;
+  const cool = getComputedStyle(el).getPropertyValue("--drawing-cool").trim() || COOL;
+  const caption = (key) => labels.find((item) => item.key === key).node;
   if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {               // steht einfach fertig da
-    paint(water, full, 0);
-    led.style.fill = hot;
+    paint(water, full, 4);
+    led.style.fill = cool;
     measures.style.opacity = 0.35;
+    [pot, water.hotTap, caption("hot")].forEach((node) => { node.style.opacity = 0; });
     return;
   }
 
-  const { store, pour, refill, end } = STEPS;
-  const state = { tank: 0, pot: 0, head: 0, tail: 0, energy: 0 };
+  const { store, pour, refill, chill, end } = STEPS;
+  const state = {};
+  Object.keys(full).forEach((key) => { state[key] = 0; });
   const tl = gsap.timeline({ paused: true });
   const hide = ({ node }) => {
     node.style.visibility = "hidden";                      // sonst zeigt Safari am Startpunkt einen Punkt
@@ -457,20 +524,41 @@ function animate(el, { lines, fills, dims, labels, measures, window_, pattern, l
   tl.to(state, { energy: 0.25, duration: 0.9, ease: "power1.inOut" }, store + 0.7);
 
   // 3 Zapfen
-  const flows = [{ node: water.hot }, { node: water.cold }];
+  const flow = (key) => ({ node: water[key] });
+  const flows = ["hot", "hotTap", "cold", "cubeIn", "cool", "coolTap"].map(flow);
   tl.to(pattern, { x: 39.04, duration: 0.6, ease: "power2.inOut" }, pour);
   tl.fromTo(led, { fill: getComputedStyle(led).fill }, { fill: hot, duration: 0.3, ease: "none", immediateRender: false }, pour + 0.35);
-  draw(flows[0], pour + 0.4, 0.75, "power1.in");
+  draw(flow("hot"), pour + 0.4, 0.35, "power1.in");
+  draw(flow("hotTap"), pour + 0.75, 0.4, "none");
   tl.to(state, { head: 1, duration: 0.22, ease: "power2.in" }, pour + 1.15);
-  tl.to(state, { pot: full.pot, duration: end - pour - 1.65, ease: "none" }, pour + 1.35);
+  tl.to(state, { pot: full.pot, duration: chill - pour - 1.65, ease: "none" }, pour + 1.35);
   tl.to(state, { tank: 0.72, duration: refill - pour - 0.4, ease: "sine.in" }, pour + 0.4);
   tl.to(state, { energy: 0.7, duration: 0.5, ease: "power1.out" }, pour + 0.5);
 
   // 4 Nachfließen
-  draw(flows[1], refill, 0.6, "power1.in");
-  tl.to(state, { tank: full.tank, duration: end - refill - 0.6, ease: "sine.inOut" }, refill + 0.6);
-  tl.to(state, { tail: 1, duration: 0.22, ease: "power2.in" }, end - 0.3);
-  tl.to(state, { energy: 0, duration: 0.8, ease: "power1.out" }, end - 0.8);
+  draw(flow("cold"), refill, 0.6, "power1.in");
+  tl.to(state, { tank: full.tank, duration: chill - refill - 0.6, ease: "sine.inOut" }, refill + 0.6);
+  tl.to(state, { tail: 1, duration: 0.22, ease: "power2.in" }, chill - 0.3);
+  tl.to(state, { energy: 0.1, duration: 0.8, ease: "power1.out" }, chill - 0.8);
+
+  // 5 Sprudeln: Topf weicht dem Glas, CO₂ perlt in den CUBE, dann läuft Sprudelwasser
+  tl.to([water.hotTap, caption("hot")], { opacity: 0, duration: 0.4, ease: "none" }, chill);
+  tl.to(pot, { x: -50, opacity: 0, duration: 0.5, ease: "power2.in" }, chill + 0.05);
+  tl.from(glass, { x: 50, opacity: 0, duration: 0.55, ease: "power2.out" }, chill + 0.5);
+  draw(flow("cubeIn"), chill, 0.35, "power1.in");
+  tl.to(state, { cube: full.cube, duration: 1, ease: "sine.inOut" }, chill + 0.25);
+  tl.to(state, { gas: 1, duration: 0.2, ease: "none" }, chill + 0.35);
+  tl.to(state, { fizz: 1, duration: 0.5, ease: "none" }, chill + 0.7);
+  tl.to(state, { energy: 0.6, duration: 0.3, ease: "power1.out" }, chill + 0.3);
+  tl.to(pattern, { x: -9.76, duration: 0.6, ease: "power2.inOut" }, chill + 1.05);
+  tl.to(led, { fill: cool, duration: 0.3, ease: "none" }, chill + 1.3);
+  draw(flow("cool"), chill + 1.25, 0.3, "power1.in");
+  draw(flow("coolTap"), chill + 1.55, 0.4, "none");
+  tl.to(state, { coolHead: 1, duration: 0.22, ease: "power2.in" }, chill + 1.95);
+  tl.to(state, { glass: full.glass, duration: 0.85, ease: "none" }, chill + 2.15);
+  tl.to(state, { coolTail: 1, duration: 0.2, ease: "power2.in" }, end - 0.25);
+  tl.to(state, { gas: 0, duration: 0.4, ease: "none" }, end - 0.5);
+  tl.to(state, { energy: 0, duration: 0.6, ease: "power1.out" }, end - 0.6);
 
   tl.timeScale(end / Math.max(0.1, num(el, "data-duration", DURATION)));
 
@@ -481,7 +569,7 @@ function animate(el, { lines, fills, dims, labels, measures, window_, pattern, l
   const syncStep = () => {
     if (!texts.length) return;
     const t = tl.time();
-    const now = t <= 0 || t >= end ? 0 : t < store ? 1 : t < pour ? 2 : t < refill ? 3 : 4;
+    const now = t <= 0 || t >= end ? 0 : t < store ? 1 : t < pour ? 2 : t < refill ? 3 : t < chill ? 4 : 5;
     if (now === step) return;
     step = now;
     texts.forEach((node) => {
@@ -526,7 +614,7 @@ function animate(el, { lines, fills, dims, labels, measures, window_, pattern, l
   // Reduzierte Bewegung: steht fertig da, läuft nur auf Klick
   if (reduced) {
     tl.progress(1);
-    paint(water, state, 0);
+    paint(water, state, 4);
     update();
     return;
   }
